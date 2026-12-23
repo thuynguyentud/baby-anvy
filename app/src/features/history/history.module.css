@@ -1,0 +1,12 @@
+.list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px; }
+.empty { margin: 12px 0; }
+.log {
+  width: 100%; min-height: 60px; padding: 4px 0; display: flex; align-items: center; gap: 12px;
+  border-top: 1px solid var(--line); text-align: left;
+}
+.log:first-child { border-top: 0; }
+/* The card clips anything outside it, including a focus outline. */
+.log:focus-visible { outline-offset: -2px; }
+.body { flex: 1; min-width: 0; }
+.log time { flex: none; color: var(--accent-text); font-weight: 500; }
+.actions { margin-top: 8px; }
