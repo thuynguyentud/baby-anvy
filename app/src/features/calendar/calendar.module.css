@@ -1,0 +1,42 @@
+/* Uses part of the screen's side padding: seven 48px columns need 336 of 360px. */
+.content {
+  flex: 1; min-height: 0; margin: -8px -16px; padding: 8px 12px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.grid { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.weekday { padding-bottom: 4px; text-align: center; font-size: var(--font-nav); color: var(--muted); }
+.day {
+  height: 52px; padding: 2px; border-radius: 8px; overflow: hidden;
+  display: flex; flex-direction: column; gap: 1px;
+  text-align: center; font-size: var(--font-small); line-height: 1.2;
+}
+.day:focus-visible { outline-offset: -2px; }
+.day[aria-current] .number { color: var(--accent-text); font-weight: 700; text-decoration: underline; }
+.day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--accent-text); }
+.event {
+  flex: none; padding: 0 1px; border-radius: 3px; background: var(--soft);
+  font-size: var(--font-cell); line-height: 14px; white-space: nowrap; overflow: hidden;
+}
+.more { font-size: var(--font-cell); line-height: 12px; color: var(--muted); }
+
+.content .details { flex: 1; min-height: 96px; padding: 8px 4px 4px 12px; overflow-y: auto; }
+.item { display: flex; align-items: center; }
+.item button {
+  flex: 1; min-width: 0; min-height: var(--tap);
+  display: flex; align-items: center; gap: 12px; text-align: left; overflow-wrap: anywhere;
+}
+.item time { flex: none; color: var(--accent-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.item a {
+  flex: none; min-height: var(--tap); padding: 0 8px; display: flex; align-items: center;
+  color: var(--accent-text); font-size: var(--font-small); font-weight: 500; text-decoration: none;
+}
+
+/* Sticky: stays in view when the keyboard makes the screen too low for the month. */
+.form {
+  position: sticky; bottom: -8px; margin-bottom: -8px; padding-bottom: 8px; flex: none; background: var(--bg);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.form .time { flex: 0 0 104px; }
+.form .time input { padding: 0 8px; }
+.form .add { flex: 0 0 var(--tap); display: grid; place-items: center; padding: 0; }
