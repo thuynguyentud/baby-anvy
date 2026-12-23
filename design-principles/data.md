@@ -1,0 +1,42 @@
+# Cấu trúc dữ liệu
+
+Dùng chung cho bản lưu trên máy và Supabase.
+
+## Đã chốt
+
+### `logs`: hoạt động của bé
+
+| Trường | Ý nghĩa |
+|---|---|
+| `kind` | `feed`, `sleep` hoặc `diaper` |
+| `started_at` | Giờ bắt đầu; với tã là giờ thay |
+| `ended_at` | Giờ kết thúc. Trống khi đang bú, đang ngủ; tã luôn trống |
+| `detail` | Bú: `left`, `right`, `bottle`. Tã: `wet`, `dirty`, `both`. Ngủ: trống |
+| `amount_ml` | Lượng sữa, không bắt buộc |
+
+### `events`: việc và lịch hẹn
+
+| Trường | Ý nghĩa |
+|---|---|
+| `title` | Tên việc |
+| `date`, `time` | Ngày và giờ hẹn |
+
+### Trường chung của hai bảng, phục vụ đồng bộ (BB-008)
+
+| Trường | Ý nghĩa |
+|---|---|
+| `id` | Mã riêng, tạo ngay trên máy |
+| `updated_at` | Lần sửa cuối |
+| `deleted_at` | Giờ xóa. Mục đã xóa chỉ bị ẩn, không xóa hẳn |
+| `user_id` | Tài khoản sở hữu; chưa đăng nhập thì không đọc được |
+
+### Quy tắc
+
+- Bộ đếm tính từ `started_at`, không lưu số giây đã chạy.
+- Hai máy cùng sửa một mục: giữ bản có `updated_at` mới nhất.
+- Hai máy cùng bắt đầu một hoạt động lúc mất mạng: giữ cả hai mục, người dùng tự xóa mục thừa.
+- Ngôn ngữ và màu lưu riêng trên từng máy, không đồng bộ.
+
+## Cần chốt
+
+Chưa có.
