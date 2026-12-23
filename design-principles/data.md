@@ -34,6 +34,7 @@ Dùng chung cho bản lưu trên máy và Supabase.
 ### Quy tắc
 
 - Bộ đếm tính từ `started_at`, không lưu số giây đã chạy.
+- Đổi bên giữa cữ bú: vẫn là một mục, `detail` là bên được chọn cuối cùng.
 - Hai máy cùng sửa một mục: giữ bản có `updated_at` mới nhất.
 - Hai máy cùng bắt đầu một hoạt động lúc mất mạng: giữ cả hai mục, người dùng tự xóa mục thừa.
 - Ngôn ngữ và màu lưu riêng trên từng máy, không đồng bộ.
