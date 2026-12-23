@@ -6,14 +6,14 @@ const at = (minute: number) => new Date(Date.UTC(2027, 2, 31, 10, minute));
 describe('records', () => {
   it('creates a visible record', () => {
     expect(createRecord({ title: 'A' }, 'x', at(0))).toEqual({
-      title: 'A', id: 'x', updated_at: '2027-03-31T10:00:00.000Z', deleted_at: null, user_id: null,
+      title: 'A', id: 'x', updated_at: '2027-03-31T10:00:00.000Z', deleted_at: null, user_id: null, pending: 1,
     });
   });
 
   it('keeps identity when edited', () => {
     const old = { ...createRecord({ title: 'A' }, 'x', at(0)), user_id: 'me' };
     expect(editRecord(old, { title: 'B' }, at(5))).toEqual({
-      title: 'B', id: 'x', updated_at: '2027-03-31T10:05:00.000Z', deleted_at: null, user_id: 'me',
+      title: 'B', id: 'x', updated_at: '2027-03-31T10:05:00.000Z', deleted_at: null, user_id: 'me', pending: 1,
     });
   });
 

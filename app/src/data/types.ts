@@ -17,6 +17,8 @@ export interface SyncFields {
   deleted_at: Instant | null;
   /** Null until the user signs in. */
   user_id: string | null;
+  /** Only on this phone: set while the record has changes the server does not have yet. */
+  pending?: 1;
 }
 
 export interface FeedContent {

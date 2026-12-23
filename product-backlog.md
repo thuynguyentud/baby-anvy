@@ -15,7 +15,7 @@ Các tính năng đã chốt. ID không đổi và không dùng lại.
 | BB-005 | Nhắc hẹn qua Google Calendar | Cao | Thấp | Must | Bấm "Nhắc tôi" thì Google Calendar mở với đúng tên, ngày và giờ; lưu xong thì nhận được thông báo nhắc | Đang làm |
 | BB-006 | Sao lưu ra file | Cao | Thấp | Should | Xuất file, cài lại app, nhập file thì đủ dữ liệu cũ | Chưa làm |
 | BB-007 | Cân nặng, chiều dài | Vừa | Thấp | Should | Lưu được kèm ngày và xem lại được | Chưa làm |
-| BB-008 | Đồng bộ hai điện thoại | Cao | Vừa | Must | Ghi lúc mất mạng, có mạng lại thì máy kia thấy; không mất hay trùng mục nào. Chưa đăng nhập thì không đọc được dữ liệu | Chưa làm |
+| BB-008 | Đồng bộ hai điện thoại | Cao | Vừa | Must | Ghi lúc mất mạng, có mạng lại thì máy kia thấy; không mất hay trùng mục nào. Chưa đăng nhập thì không đọc được dữ liệu | Đã kiểm tra |
 | BB-009 | Giao diện Việt/Anh/Đức | Vừa | Thấp | Must | Đổi ngôn ngữ trong cài đặt thì mọi nút, ngày tháng và thông báo đổi theo, không bị cắt chữ trên nút | Đã kiểm tra |
 | BB-010 | Widget lịch hôm nay trên màn hình chính điện thoại | Vừa | Vừa | Later | Widget hiện giờ và tên các lịch hẹn/sự kiện hôm nay; thêm hoặc sửa trong app thì widget đổi theo; sang ngày mới tự hiện lịch ngày mới, không cần mở app | Chưa làm |
 | BB-011 | Thống kê theo ngày | Cao | Vừa | Should | Chọn được ngày bất kỳ để xem. Đầu trang có số cữ bú, tổng ml sữa bình, tổng giờ ngủ, số tã ướt và bẩn. Có bảng 7 ngày gần nhất. Giấc ngủ qua nửa đêm được chia đúng cho hai ngày | Đã kiểm tra |

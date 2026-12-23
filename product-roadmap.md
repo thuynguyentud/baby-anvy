@@ -13,6 +13,6 @@
 | 2. Thiết kế (Design) | Chốt trong `design-principles/` trước khi viết code: nguyên tắc UI/UX, quy ước viết code (coding convention), cấu trúc dữ liệu chung (tính sẵn cho đồng bộ hai máy, BB-008), cách chia phần việc để các agent làm song song không sửa trùng file | Hoàn thành |
 | 3. Bản chạy trên một máy | BB-001, BB-002, BB-003, BB-009 chạy được, có đủ hai màu. Cần trước: cài Node.js | Hoàn thành |
 | 4. Lịch và nhắc hẹn | BB-004, BB-005 chạy được. Làm song song với giai đoạn 3 | Hoàn thành |
-| 5. Supabase và đồng bộ | BB-008 chạy được. Cần trước: người dùng tạo dự án Supabase | Chưa làm |
+| 5. Supabase và đồng bộ | BB-008 chạy được. Cần trước: người dùng tạo dự án Supabase | Hoàn thành |
 | 6. Đưa lên GitHub Pages và dùng thử | App cài được trên điện thoại; các tính năng Must đạt điều kiện "Xong khi" trước cuối tháng 3/2027 | Chưa làm |
 | 7. Bổ sung nếu còn thời gian | BB-006, BB-007 chạy được. Phần còn lại của giai đoạn 3 và 4: mở app khi mất mạng (BB-001), thử nhận thông báo nhắc hẹn trên điện thoại thật (BB-005) | Chưa làm |

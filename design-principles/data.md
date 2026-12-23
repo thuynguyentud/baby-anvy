@@ -31,7 +31,16 @@ Dùng chung cho bản lưu trên máy và Supabase.
 | `deleted_at` | Giờ xóa. Mục đã xóa chỉ bị ẩn, không xóa hẳn |
 | `user_id` | Tài khoản sở hữu; chưa đăng nhập thì không đọc được |
 
+### Trường kỹ thuật, app tự điền
+
+| Trường | Ý nghĩa |
+|---|---|
+| `pending` | Chỉ có trên máy: `1` khi mục chưa được gửi lên Supabase |
+| `synced_at` | Chỉ có trên Supabase: giờ máy chủ nhận bản này, để máy kia biết còn thiếu mục nào |
+
 ### Quy tắc
+
+- Quy tắc truy cập và điều kiện của bảng nằm trong `supabase/schema.sql`.
 
 - Bộ đếm tính từ `started_at`, không lưu số giây đã chạy.
 - Đổi bên giữa cữ bú: vẫn là một mục, `detail` là bên được chọn cuối cùng.
