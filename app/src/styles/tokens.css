@@ -1,0 +1,36 @@
+/* Values are agreed in design-principles/ui-ux.md. Change them there first. */
+:root {
+  --bg: #fdf3f5;
+  --card: #ffffff;
+  --text: #45262f;
+  --muted: #7a5560;
+  --accent: #f09ab2;
+  --on-accent: #451420;
+  --accent-text: #a8345a;
+  --soft: #f9dde4;
+  --line: #ebcbd4;
+  color-scheme: light;
+
+  --font-body: 16px;
+  --font-small: 14px;
+  --font-title: 20px;
+  --font-nav: 12px;
+  --font-cell: 11px;
+  --tap: 48px;
+  --record-height: 104px;
+  --radius: 12px;
+  --radius-record: 16px;
+}
+
+:root[data-theme='night'] {
+  --bg: #1a1417;
+  --card: #261d21;
+  --text: #ebddd8;
+  --muted: #b5a3a8;
+  --accent: #e8a0b4;
+  --on-accent: #2b1219;
+  --accent-text: #e8a0b4;
+  --soft: #45303a;
+  --line: #45353c;
+  color-scheme: dark;
+}
