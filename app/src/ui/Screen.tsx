@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 import type { DayKey } from '../data/types';
 import { Icon } from './Icon';
+import { NoodleBowl } from './NoodleBowl';
 import { ToastSlot } from './Toast';
 import css from './ui.module.css';
 
 interface Props {
   title: string;
   subtitle?: string;
+  /** Shows the app logo before the title. */
+  logo?: boolean;
   /** Header buttons. The title is centred when there is one on the left. */
   left?: ReactNode;
   right?: ReactNode;
@@ -18,10 +21,11 @@ interface Props {
 }
 
 /** Header, content and toast of one screen. The bottom bar belongs to the app frame. */
-export function Screen({ title, subtitle, left, right, dayPicker, toastBottom = 68, children }: Props) {
+export function Screen({ title, subtitle, logo = false, left, right, dayPicker, toastBottom = 68, children }: Props) {
   return (
     <div className={css.screen}>
       <header className={css.header}>
+        {logo && <span className={css.logo}><NoodleBowl small /></span>}
         {left}
         <div className={`${css.heading} ${left ? css.centred : ''} ${dayPicker ? css.dayPicker : ''}`}>
           <h1>{title}{dayPicker && <Icon name="calendar" size={20} />}</h1>

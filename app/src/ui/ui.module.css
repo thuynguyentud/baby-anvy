@@ -1,5 +1,6 @@
 .screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .header { flex: none; min-height: 56px; padding: 8px 4px; display: flex; align-items: center; }
+.logo { flex: none; display: flex; margin-left: 12px; }
 .heading { flex: 1; min-width: 0; padding: 0 12px; }
 .centred { text-align: center; }
 .dayPicker { position: relative; min-height: var(--tap); display: flex; flex-direction: column; justify-content: center; }
