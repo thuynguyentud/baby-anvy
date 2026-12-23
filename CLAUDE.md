@@ -17,4 +17,4 @@ Rules:
 - Keep it simple. Don't add documents, folders or process unless the user asks.
 - Record only what the user has confirmed. Don't write app code before the goal, users and stack are agreed.
 - The user communicates in Vietnamese; write project docs in Vietnamese.
-- Run from `app/`: `npm run dev` (http://localhost:5173), `npm run typecheck`, `npm test`, `npm run build`. Single test file: `npx vitest run src/data/time.test.ts`.
+- Run from `app/`: `npm run dev` (http://localhost:5173, also open to phones on the same Wi-Fi at the `Network` address it prints), `npm run typecheck`, `npm test`, `npm run build`. Single test file: `npx vitest run src/data/time.test.ts`.

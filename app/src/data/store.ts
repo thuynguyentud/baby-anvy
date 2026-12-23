@@ -1,4 +1,5 @@
 import type { Table } from 'dexie';
+import { newId } from './id';
 import { createRecord, editRecord, setDeleted } from './records';
 import type { SyncFields } from './types';
 
@@ -10,7 +11,7 @@ export interface Saved {
 }
 
 export async function insert<C extends object>(table: Table<C & SyncFields, string>, content: C): Promise<Saved> {
-  const record = createRecord(content, crypto.randomUUID(), new Date());
+  const record = createRecord(content, newId(), new Date());
   await table.add(record);
   return { id: record.id, undo: () => mark(table, record.id, true) };
 }
