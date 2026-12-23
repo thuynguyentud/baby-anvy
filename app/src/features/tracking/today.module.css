@@ -1,0 +1,10 @@
+.last { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; text-align: center; }
+.last > :first-child { grid-column: 1 / -1; }
+.last strong { display: block; font-weight: 500; }
+
+.appointments { min-height: 0; overflow-y: auto; }
+.appointment { display: flex; gap: 12px; padding: 4px 0; }
+.appointment time { flex: none; color: var(--accent-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.appointment span { min-width: 0; overflow-wrap: anywhere; }
+
+.actions { font-variant-numeric: tabular-nums; flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
