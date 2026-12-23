@@ -1,1 +1,19 @@
+# Claude Code: phần riêng của từng máy
 .claude/worktrees/
+.claude/settings.local.json
+
+# Khoá và biến môi trường (Supabase...), chỉ commit file mẫu
+.env
+.env.*
+!.env.example
+
+# Log
+*.log
+
+# Hệ điều hành và trình soạn thảo
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
