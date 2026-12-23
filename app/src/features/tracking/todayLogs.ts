@@ -1,8 +1,11 @@
 import { lastLog, runningLog, type TimedLog } from '../../data/logs';
-import type { FeedDetail, Log, LogKind } from '../../data/types';
+import type { FeedDetail, Log } from '../../data/types';
+
+/** Kinds with a "time since last" on Today. */
+export type MainKind = 'feed' | 'sleep' | 'diaper';
 
 export interface TodayLogs {
-  last: Record<LogKind, Log | null>;
+  last: Record<MainKind, Log | null>;
   running: { feed: TimedLog | null; sleep: TimedLog | null };
 }
 

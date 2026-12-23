@@ -35,6 +35,13 @@ export function formatDay(day: DayKey, lang: Lang): string {
   return capitalise(new Intl.DateTimeFormat(LOCALE[lang], options).format(atNoon(day)));
 }
 
+/** T4 31/3, Wed 31/03, Mi 31.3. */
+export function formatShortDay(day: DayKey, lang: Lang): string {
+  const date = atNoon(day);
+  const weekday = weekdayNames(lang)[(date.getDay() + 6) % 7];
+  return `${weekday} ${new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'numeric' }).format(date)}`;
+}
+
 /** Tháng 3 năm 2027. `month` is 1 to 12. */
 export function formatMonth(year: number, month: number, lang: Lang): string {
   const options = { month: 'long', year: 'numeric' } as const;
@@ -54,6 +61,7 @@ export function useFormat() {
     duration: (ms: number) => formatDuration(ms, lang),
     timer: formatTimer,
     day: (day: DayKey) => formatDay(day, lang),
+    shortDay: (day: DayKey) => formatShortDay(day, lang),
     month: (year: number, month: number) => formatMonth(year, month, lang),
     weekdays: () => weekdayNames(lang),
   };

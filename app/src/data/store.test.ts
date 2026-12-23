@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from './db';
 import { addEvent, deleteEvent, eventsBetween, updateEvent } from './events';
-import { addLog, deleteLog, lastLog, logsOnDay, runningLog, setAmount, startLog, stopLog, updateLog } from './logs';
+import { addLog, deleteLog, lastLog, logsOnDay, logsTouching, runningLog, setAmount, startLog, stopLog, updateLog } from './logs';
 import type { DiaperContent, SleepContent } from './types';
 
 const local = (day: number, hour: number, minute = 0) => new Date(2027, 2, day, hour, minute).toISOString();
@@ -72,6 +72,17 @@ describe('history', () => {
     expect((await logsOnDay('2027-03-05')).map((log) => log.started_at)).toEqual([
       local(5, 22), local(5, 12), local(5, 0),
     ]);
+  });
+
+  it('finds sleep that reaches into a day', async () => {
+    await addLog(sleep(local(4, 22), local(5, 1, 30)));
+    await addLog(sleep(local(4, 20), local(5, 0)));
+    await addLog(diaper(local(4, 23)));
+    await addLog(diaper(local(5, 8)));
+    expect((await logsTouching('2027-03-05', '2027-03-05')).map((log) => log.started_at))
+      .toEqual([local(5, 8), local(4, 22)]);
+    expect(await logsTouching('2027-03-04', '2027-03-05')).toHaveLength(4);
+    expect(await logsTouching('2027-03-06', '2027-03-06')).toEqual([]);
   });
 
   it('undoes add, edit and delete', async () => {

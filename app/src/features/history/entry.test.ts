@@ -126,6 +126,35 @@ describe('editing', () => {
   });
 });
 
+describe('another day', () => {
+  it('moves a log and keeps its length', () => {
+    expect(edit(feed(), { day: '2027-03-04' }))
+      .toEqual(feed({ started_at: '2027-03-04T09:00:00.000Z', ended_at: '2027-03-04T09:20:00.000Z' }));
+  });
+
+  it('rejects a missing day or one still to come', () => {
+    expect(add({ day: '' })).toBe('badTime');
+    expect(add({ day: '2027-12-02' })).toBe('badTime');
+  });
+});
+
+describe('other activities', () => {
+  const bath: LogContent = {
+    kind: 'other', detail: null, started_at: '2027-03-05T09:00:12.345Z', ended_at: null, amount_ml: null, note: 'Bath',
+  };
+
+  it('needs a note and has no end', () => {
+    expect(add({ kind: 'other', note: ' ' })).toBe('needNote');
+    expect(add({ kind: 'other', note: ' Bath ', start: '10:00', end: '' }))
+      .toEqual({ ...bath, started_at: '2027-03-05T09:00:00.000Z' });
+  });
+
+  it('keeps what was not touched and drops the note with the kind', () => {
+    expect(edit(bath)).toEqual(bath);
+    expect(edit(bath, { kind: 'sleep', end: '10:20' })).toEqual(sleep(bath.started_at, '2027-03-05T09:20:00.000Z'));
+  });
+});
+
 describe('a log in progress', () => {
   const running = feed({ ended_at: null });
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLastLog, useLogsOnDay } from '../../data/logs';
+import { isRunning, useLastLog, useLogsTouching } from '../../data/logs';
 import { addDays, dayKey, timeOfDay } from '../../data/time';
 import type { DayKey, Log } from '../../data/types';
 import { useMessages } from '../../i18n';
@@ -10,6 +10,8 @@ import { Button, Card, Icon, IconButton, Muted, Row, Screen, useNow } from '../.
 import { type EntryForm, formFromLog, newForm } from './entry';
 import { EntrySheet } from './EntrySheet';
 import css from './history.module.css';
+import { dayStats, msOnDay } from './stats';
+import { WeekSheet } from './WeekSheet';
 
 export function HistoryScreen() {
   const c = useMessages(common);
@@ -24,58 +26,105 @@ export function HistoryScreen() {
   const feedDetail = lastFeed?.kind === 'feed' ? lastFeed.detail : 'left';
   const [sheet, setSheet] = useState<{ initial: EntryForm; log: Log | null } | null>(null);
 
-  const move = (count: number) => {
-    const next = addDays(day, count);
-    setPastDay(next < today ? next : null);
-  };
+  const [weekOpen, setWeekOpen] = useState(false);
+  const logs = useLogsTouching(day, day);
+
+  const goTo = (next: DayKey) => setPastDay(next < today ? next : null);
+  const move = (count: number) => goTo(addDays(day, count));
 
   return (
     <Screen
       title={day === today ? c.today : format.day(day)}
       subtitle={day === today ? format.day(day) : undefined}
+      dayPicker={{ label: t.pickDay, value: day, max: today, onChange: goTo }}
       left={<IconButton icon="previous" label={t.previousDay} onClick={() => move(-1)} />}
       right={day === today ? undefined : <IconButton icon="next" label={t.nextDay} onClick={() => move(1)} />}
     >
+      <DayTotal logs={logs ?? []} day={day} now={now} />
       <Card className={css.list}>
         <LogList
           key={day}
+          logs={logs}
           day={day}
           now={now}
           onOpen={(log) => setSheet({ initial: formFromLog(log, Date.now(), feedDetail), log })}
         />
       </Card>
       <Row>
+        <Button onClick={() => setWeekOpen(true)}>{t.week}</Button>
         <Button primary onClick={() => setSheet({ initial: newForm(day, Date.now(), feedDetail), log: null })}>
           {t.backfill}
         </Button>
       </Row>
-      {sheet && <EntrySheet {...sheet} onClose={() => setSheet(null)} />}
+      {sheet && <EntrySheet {...sheet} onMoved={goTo} onClose={() => setSheet(null)} />}
+      {weekOpen && (
+        <WeekSheet
+          today={today}
+          selected={day}
+          now={now}
+          onPick={(picked) => { goTo(picked); setWeekOpen(false); }}
+          onClose={() => setWeekOpen(false)}
+        />
+      )}
     </Screen>
   );
 }
 
-function LogList({ day, now, onOpen }: { day: DayKey; now: number; onOpen: (log: Log) => void }) {
+function DayTotal({ logs, day, now }: { logs: Log[]; day: DayKey; now: number }) {
+  const c = useMessages(common);
   const t = useMessages(history);
-  const logs = useLogsOnDay(day);
-  if (!logs) return null;
-  if (logs.length === 0) return <p className={css.empty}>{t.empty}</p>;
-  return logs.map((log) => <LogRow key={log.id} log={log} now={now} onOpen={() => onOpen(log)} />);
+  const format = useFormat();
+  const stats = dayStats(logs, day, now);
+  return (
+    <Card className={css.total}>
+      <Muted>{t.dayTotal}</Muted>
+      <div>
+        <Muted>{c.feed}</Muted>
+        <strong>{stats.feeds}</strong>
+        <Muted>{c.bottle} {stats.bottleMl} ml</Muted>
+      </div>
+      <div>
+        <Muted>{c.sleep}</Muted>
+        <strong>{format.duration(stats.sleepMs)}</strong>
+      </div>
+      <div>
+        <Muted>{c.diaper}</Muted>
+        <strong>{stats.diapers}</strong>
+        <Muted>{c.wet} {stats.wet}, {c.dirty.toLowerCase()} {stats.dirty}</Muted>
+      </div>
+    </Card>
+  );
 }
 
-function LogRow({ log, now, onOpen }: { log: Log; now: number; onOpen: () => void }) {
+function LogList(
+  { logs, day, now, onOpen }: { logs: Log[] | undefined; day: DayKey; now: number; onOpen: (log: Log) => void },
+) {
+  const t = useMessages(history);
+  if (!logs) return null;
+  if (logs.length === 0) return <p className={css.empty}>{t.empty}</p>;
+  return logs.map((log) => <LogRow key={log.id} log={log} day={day} now={now} onOpen={() => onOpen(log)} />);
+}
+
+function LogRow({ log, day, now, onOpen }: { log: Log; day: DayKey; now: number; onOpen: () => void }) {
   const c = useMessages(common);
   const t = useMessages(history);
   const format = useFormat();
   const start = new Date(log.started_at);
   const end = log.ended_at === null ? null : new Date(log.ended_at);
-  const running = log.kind !== 'diaper' && end === null;
+  const running = isRunning(log);
 
   const title = [c[log.kind]];
   if (log.kind === 'feed') title.push(c[log.detail]);
   if (log.kind === 'diaper') title.push(c[log.detail].toLowerCase());
   const notes: string[] = [];
   if (running) notes.push(t.running);
-  if (log.kind !== 'diaper') notes.push(format.duration((end?.getTime() ?? now) - start.getTime()));
+  if (log.kind === 'feed' || log.kind === 'sleep') {
+    const total = (end?.getTime() ?? now) - start.getTime();
+    notes.push(format.duration(total));
+    const part = msOnDay(log, day, now);
+    if (log.kind === 'sleep' && part < total) notes.push(`${format.duration(part)} ${t.thisDay}`);
+  }
+  if (log.kind === 'other') notes.push(log.note);
   if (log.amount_ml !== null) notes.push(`${log.amount_ml} ml`);
 
   return (

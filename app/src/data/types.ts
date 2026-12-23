@@ -1,6 +1,6 @@
 // Field names follow design-principles/data.md.
 
-export type LogKind = 'feed' | 'sleep' | 'diaper';
+export type LogKind = 'feed' | 'sleep' | 'diaper' | 'other';
 export type FeedDetail = 'left' | 'right' | 'bottle';
 export type DiaperDetail = 'wet' | 'dirty' | 'both';
 
@@ -43,7 +43,17 @@ export interface DiaperContent {
   amount_ml: null;
 }
 
-export type LogContent = FeedContent | SleepContent | DiaperContent;
+/** Anything else worth keeping, e.g. a bath. */
+export interface OtherContent {
+  kind: 'other';
+  started_at: Instant;
+  ended_at: null;
+  detail: null;
+  amount_ml: null;
+  note: string;
+}
+
+export type LogContent = FeedContent | SleepContent | DiaperContent | OtherContent;
 export type Log = LogContent & SyncFields;
 
 export interface EventContent {

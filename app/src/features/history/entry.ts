@@ -1,3 +1,4 @@
+import { isRunning } from '../../data/logs';
 import { addDays, dayKey, timeOfDay, toDate } from '../../data/time';
 import type { DayKey, DiaperDetail, FeedDetail, Instant, Log, LogContent, LogKind, TimeOfDay } from '../../data/types';
 
@@ -11,11 +12,12 @@ export interface EntryForm {
   start: TimeOfDay;
   end: TimeOfDay;
   amount: string;
+  note: string;
   /** Opened on a log still in progress, which stays so while `end` is empty. */
   running: boolean;
 }
 
-export type EntryError = 'badTime' | 'tooLong' | 'badAmount';
+export type EntryError = 'badTime' | 'tooLong' | 'badAmount' | 'needNote';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -32,22 +34,23 @@ export function newForm(day: DayKey, now: number, feedDetail: FeedDetail): Entry
     : new Date(`${day}T12:00`).getTime();
   return {
     day, kind: 'feed', feedDetail, diaperDetail: 'wet',
-    start: timeOfDay(new Date(start)), end: suggestedEnd(start, now), amount: '', running: false,
+    start: timeOfDay(new Date(start)), end: suggestedEnd(start, now), amount: '', note: '', running: false,
   };
 }
 
 export function formFromLog(log: Log, now: number, feedDetail: FeedDetail): EntryForm {
   const start = new Date(log.started_at);
-  const running = log.kind !== 'diaper' && log.ended_at === null;
+  const running = isRunning(log);
   return {
     day: dayKey(start),
     kind: log.kind,
     feedDetail: log.kind === 'feed' ? log.detail : feedDetail,
     diaperDetail: log.kind === 'diaper' ? log.detail : 'wet',
     start: timeOfDay(start),
-    // A nappy has no end; the suggestion is used if its kind is changed.
+    // A nappy or other activity has no end; the suggestion is used if its kind is changed.
     end: log.ended_at !== null ? timeOfDay(new Date(log.ended_at)) : running ? '' : suggestedEnd(start.getTime(), now),
     amount: log.amount_ml === null ? '' : String(log.amount_ml),
+    note: log.kind === 'other' ? log.note : '',
     running,
   };
 }
@@ -60,6 +63,11 @@ export function toContent(form: EntryForm, now: number, old: Log | null): LogCon
 
   if (form.kind === 'diaper') {
     return { kind: 'diaper', detail: form.diaperDetail, started_at, ended_at: null, amount_ml: null };
+  }
+
+  if (form.kind === 'other') {
+    const note = form.note.trim();
+    return note === '' ? 'needNote' : { kind: 'other', detail: null, started_at, ended_at: null, amount_ml: null, note };
   }
 
   let ended_at: Instant | null;

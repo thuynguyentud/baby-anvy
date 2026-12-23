@@ -8,3 +8,8 @@
 .appointment span { min-width: 0; overflow-wrap: anywhere; }
 
 .actions { font-variant-numeric: tabular-nums; flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+/* Longer selector, to win over the plain button. */
+.actions .other {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-color: var(--soft); background: var(--soft); font-weight: 500;
+}

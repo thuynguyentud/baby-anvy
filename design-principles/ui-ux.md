@@ -25,7 +25,12 @@
 - Nút ghi có cả biểu tượng và chữ.
 - Ghi hoặc xóa xong hiện thông báo kèm nút Hoàn tác, không hỏi lại.
 - Thanh dưới có Hôm nay, Lịch, Lịch sử; Cài đặt ở góc trên.
-- Màn hình đã duyệt trong [bản mẫu](../mockups/index.html): Hôm nay, Lịch, Lịch sử.
+- Nút "Khác" (BB-012): nút ngang cao 48px, nằm dưới ba nút ghi, nền `--soft`, có biểu tượng và chữ. Bấm thì mở form gồm ghi chú (bắt buộc, tối đa 200 ký tự), ngày và giờ tự điền.
+- Form ghi bù (BB-003): có ô ngày, không nhận ngày tương lai. Lưu xong, Lịch sử chuyển tới ngày vừa ghi.
+- Lịch sử (BB-011): bấm tên ngày để chọn ngày bất kỳ. Đầu trang là thẻ tổng trong ngày. Nút "7 ngày qua" cạnh nút "Ghi bù" mở bảng 7 ngày, bấm một dòng để xem ngày đó.
+- Thống kê: tã "cả hai" tính một lần ướt và một lần bẩn. Giấc ngủ qua nửa đêm hiện ở cả hai ngày, ghi rõ phần thuộc ngày đang xem.
+- Màn hình chào (BB-013): nền `--bg`, chữ 20px ở giữa, trái tim 48px ở dòng riêng bên dưới.
+- Màn hình đã duyệt trong [bản mẫu](../mockups/index.html): Hôm nay, Lịch, Lịch sử, form ghi bù, form Khác, bảng 7 ngày, màn hình chào.
 
 ## Cần chốt
 
