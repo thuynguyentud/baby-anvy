@@ -9,6 +9,11 @@
   --accent-text: #a8345a;
   --soft: #f9dde4;
   --line: #ebcbd4;
+  --logo-line: #a8345a;
+  --logo-noodle: #fff6e3;
+  --logo-strand: #e9b98f;
+  --logo-dish: #ffffff;
+  --logo-face: #45262f;
   color-scheme: light;
 
   --font-body: 16px;
@@ -32,5 +37,6 @@
   --accent-text: #e8a0b4;
   --soft: #45303a;
   --line: #45353c;
+  --logo-line: #d0587e;
   color-scheme: dark;
 }

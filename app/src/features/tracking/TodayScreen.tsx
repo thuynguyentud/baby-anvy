@@ -31,6 +31,7 @@ export function TodayScreen() {
     <Screen
       title={c.today}
       subtitle={format.day(today)}
+      logo
       right={<IconButton icon="settings" label={c.settings} onClick={() => void navigate('/settings')} />}
       toastBottom={TOAST_BOTTOM}
     >

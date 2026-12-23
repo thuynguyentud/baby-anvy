@@ -1,0 +1,24 @@
+.bowl { width: 176px; height: 176px; }
+.small { flex: none; width: var(--tap); height: var(--tap); }
+.noodle, .dish { stroke: var(--logo-line); stroke-width: 2.4; stroke-linejoin: round; }
+.noodle { fill: var(--logo-noodle); }
+.dish { fill: var(--logo-dish); }
+.stick { stroke: var(--logo-line); stroke-width: 3.6; stroke-linecap: round; }
+.strand { stroke: var(--logo-strand); stroke-width: 2; stroke-linecap: round; }
+.eyes { fill: var(--logo-face); }
+.shine { fill: var(--logo-dish); }
+.mouth { fill: none; stroke: var(--logo-face); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cheek, .star { fill: var(--accent); }
+.eyes, .star { transform-box: fill-box; transform-origin: center; }
+
+/* On the large bowl everything ends within the second the welcome screen is shown. */
+@media (prefers-reduced-motion: no-preference) {
+  .lift { animation: lift 800ms ease-in-out 100ms; }
+  .eyes { animation: blink 260ms ease-in-out 450ms; }
+  .small .eyes { animation: blinkNowAndThen 5s ease-in-out infinite; }
+  .star { animation: twinkle 900ms ease-in-out; }
+}
+@keyframes lift { 50% { transform: translateY(-4px); } }
+@keyframes blink { 50% { transform: scaleY(0.1); } }
+@keyframes blinkNowAndThen { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+@keyframes twinkle { from { opacity: 0.25; transform: scale(0.6); } }

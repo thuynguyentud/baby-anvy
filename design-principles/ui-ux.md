@@ -29,7 +29,9 @@
 - Form ghi bù (BB-003): có ô ngày, không nhận ngày tương lai. Lưu xong, Lịch sử chuyển tới ngày vừa ghi.
 - Lịch sử (BB-011): bấm tên ngày để chọn ngày bất kỳ. Đầu trang là thẻ tổng trong ngày. Nút "7 ngày qua" cạnh nút "Ghi bù" mở bảng 7 ngày, bấm một dòng để xem ngày đó.
 - Thống kê: tã "cả hai" tính một lần ướt và một lần bẩn. Giấc ngủ qua nửa đêm hiện ở cả hai ngày, ghi rõ phần thuộc ngày đang xem.
-- Màn hình chào (BB-013): nền `--bg`, chữ 20px ở giữa, trái tim 48px ở dòng riêng bên dưới.
+- Logo (BB-014): tô bún trắng có mặt cười, đũa gắp bún, nền hồng `#F09AB2`. File gốc: `app/public/logo.svg`; đổi logo thì xuất lại `icon-192.png`, `icon-512.png` và sửa `ui/NoodleBowl.tsx`. Màu của hình nằm trong các biến `--logo-*`; ban đêm nét viền là `#D0587E` để nổi trên nền tối.
+- Màn hình Hôm nay: logo 48px không nền, không có sao, bên trái tiêu đề; nhấc bún một lần khi mở màn hình, cứ 5 giây chớp mắt một lần. Các màn hình khác không có logo.
+- Màn hình chào (BB-013): nền `--bg`, tô bún 176px (logo không có nền hồng) ở trên, chữ 20px, trái tim 48px ở dòng riêng bên dưới. Tô bún nhấc bún một lần, chớp mắt một lần, ba ngôi sao sáng dần, xong trong 1 giây.
 - Màn hình đã duyệt trong [bản mẫu](../mockups/index.html): Hôm nay, Lịch, Lịch sử, form ghi bù, form Khác, bảng 7 ngày, màn hình chào.
 
 ## Cần chốt

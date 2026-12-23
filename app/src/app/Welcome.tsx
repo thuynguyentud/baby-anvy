@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { NoodleBowl } from '../ui';
 import css from './app.module.css';
 
 const VISIBLE_MS = 1000;
@@ -11,6 +12,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   }, [onDone]);
   return (
     <button type="button" className={css.welcome} lang="en" onClick={onDone}>
+      <NoodleBowl />
       This app is for baby Bún
       <span>❤️</span>
     </button>
