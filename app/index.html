@@ -4,11 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Baby_AnVy</title>
+    <meta name="theme-color" content="#fdf3f5" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
     <script>
       // Before the first paint, so opening the app at night never flashes the light colours.
       try {
         document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "day";
       } catch {}
+      // The phone's status bar takes the background colour (--bg in tokens.css) of the chosen theme.
+      const paintStatusBar = () => {
+        const night = document.documentElement.dataset.theme === "night";
+        document.querySelector('meta[name="theme-color"]').content = night ? "#1a1417" : "#fdf3f5";
+      };
+      paintStatusBar();
+      new MutationObserver(paintStatusBar).observe(document.documentElement, { attributeFilter: ["data-theme"] });
     </script>
   </head>
   <body>
