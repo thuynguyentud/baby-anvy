@@ -8,11 +8,12 @@ Dùng chung cho bản lưu trên máy và Supabase.
 
 | Trường | Ý nghĩa |
 |---|---|
-| `kind` | `feed`, `sleep` hoặc `diaper` |
-| `started_at` | Giờ bắt đầu; với tã là giờ thay |
-| `ended_at` | Giờ kết thúc. Trống khi đang bú, đang ngủ; tã luôn trống |
-| `detail` | Bú: `left`, `right`, `bottle`. Tã: `wet`, `dirty`, `both`. Ngủ: trống |
+| `kind` | `feed`, `sleep`, `diaper` hoặc `other` (hoạt động khác, BB-012) |
+| `started_at` | Giờ bắt đầu; với tã là giờ thay, với hoạt động khác là giờ làm |
+| `ended_at` | Giờ kết thúc. Trống khi đang bú, đang ngủ; tã và hoạt động khác luôn trống |
+| `detail` | Bú: `left`, `right`, `bottle`. Tã: `wet`, `dirty`, `both`. Ngủ, hoạt động khác: trống |
 | `amount_ml` | Lượng sữa, không bắt buộc |
+| `note` | Ghi chú, tối đa 200 ký tự. Chỉ có ở hoạt động khác, bắt buộc |
 
 ### `events`: việc và lịch hẹn
 

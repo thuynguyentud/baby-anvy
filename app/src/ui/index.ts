@@ -1,4 +1,4 @@
-export { Button, Card, Choice, ErrorText, Field, IconButton, Muted, RecordButton, Row } from './controls';
+export { Button, Card, Choice, ErrorText, Field, IconButton, Muted, RecordButton, Row, TextArea } from './controls';
 export { Icon, type IconName } from './Icon';
 export { Screen } from './Screen';
 export { Sheet } from './Sheet';

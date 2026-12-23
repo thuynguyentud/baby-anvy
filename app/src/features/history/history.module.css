@@ -7,6 +7,24 @@
 .log:first-child { border-top: 0; }
 /* The card clips anything outside it, including a focus outline. */
 .log:focus-visible { outline-offset: -2px; }
-.body { flex: 1; min-width: 0; }
+.body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .log time { flex: none; color: var(--accent-text); font-weight: 500; }
+.total { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; text-align: center; }
+.total > :first-child { grid-column: 1 / -1; }
+.total strong { display: block; font-weight: 500; }
+
+/* Two class names, to win over the card's own padding. */
+.weekCard.weekCard { padding: 4px 8px; }
+.week {
+  width: 100%; table-layout: fixed; border-collapse: collapse;
+  font-size: var(--font-small); font-variant-numeric: tabular-nums;
+}
+.week th { padding: 4px 0; color: var(--muted); font-weight: 400; vertical-align: bottom; }
+.week th:first-child { width: 74px; padding-left: 4px; text-align: left; }
+.week th:nth-child(2) { width: 48px; }
+.week th:nth-child(3) { width: 52px; }
+.week th:nth-child(4) { width: 62px; }
+.week td { height: var(--tap); padding: 0; border-top: 1px solid var(--line); text-align: center; }
+.week button { width: 100%; height: var(--tap); padding-left: 4px; color: var(--accent-text); font-weight: 500; text-align: left; }
+.selected { background: var(--soft); }
 .actions { margin-top: 8px; }

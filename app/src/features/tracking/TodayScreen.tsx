@@ -3,20 +3,21 @@ import { useNavigate } from 'react-router';
 import { useEventsOnDay } from '../../data/events';
 import { addLog, runningLog, setAmount, startLog, stopLog, updateLog } from '../../data/logs';
 import { dayKey } from '../../data/time';
-import type { DiaperDetail, FeedDetail, LogKind } from '../../data/types';
+import type { DiaperDetail, FeedDetail } from '../../data/types';
 import { useLive } from '../../data/useLive';
 import { useMessages } from '../../i18n';
 import { common } from '../../i18n/common';
 import { useFormat } from '../../i18n/format';
 import { tracking } from '../../i18n/tracking';
-import { Card, Choice, IconButton, Muted, RecordButton, Row, Screen, useNow, useToast } from '../../ui';
+import { Button, Card, Choice, Icon, IconButton, Muted, RecordButton, Row, Screen, useNow, useToast } from '../../ui';
+import { OtherSheet } from './OtherSheet';
 import css from './today.module.css';
-import { feedChoice, loadTodayLogs, msSince, type TodayLogs } from './todayLogs';
+import { feedChoice, loadTodayLogs, type MainKind, msSince, type TodayLogs } from './todayLogs';
 
 const KINDS = ['feed', 'sleep', 'diaper'] as const;
 const AMOUNTS = ['60', '90', '120'] as const;
 /** Just above the record buttons and the row of choices. */
-const TOAST_BOTTOM = 204;
+const TOAST_BOTTOM = 264;
 
 export function TodayScreen() {
   const c = useMessages(common);
@@ -48,7 +49,7 @@ function SinceLast({ logs, now }: { logs: TodayLogs; now: number }) {
   const c = useMessages(common);
   const t = useMessages(tracking);
   const format = useFormat();
-  const text = (kind: LogKind) => {
+  const text = (kind: MainKind) => {
     if (kind !== 'diaper' && logs.running[kind]) return t.running;
     const last = logs.last[kind];
     return last ? format.duration(msSince(last, now)) : t.none;
@@ -90,6 +91,7 @@ function Actions({ logs, now }: { logs: TodayLogs; now: number }) {
   const { show } = useToast();
   const [picked, setPicked] = useState<FeedDetail | null>(null);
   const [nappyOpen, setNappyOpen] = useState(false);
+  const [otherOpen, setOtherOpen] = useState(false);
   /** The bottle feed that is still waiting for an amount. */
   const [amountFor, setAmountFor] = useState<string | null>(null);
   const queue = useRef(Promise.resolve());
@@ -208,6 +210,10 @@ function Actions({ logs, now }: { logs: TodayLogs; now: number }) {
           onClick={() => setNappyOpen(!nappyOpen)}
         />
       </Row>
+      <Button className={css.other} onClick={() => { setNappyOpen(false); setOtherOpen(true); }}>
+        <Icon name="other" />{c.other}
+      </Button>
+      {otherOpen && <OtherSheet onClose={() => setOtherOpen(false)} />}
     </div>
   );
 }

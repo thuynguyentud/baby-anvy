@@ -65,6 +65,16 @@ export function Field({ label, hideLabel, className, ...rest }:
   );
 }
 
+/** Text of up to a few lines. */
+export function TextArea({ label, ...rest }: { label: string } & ComponentProps<'textarea'>) {
+  return (
+    <label className={css.field}>
+      <span className={css.muted}>{label}</span>
+      <textarea {...rest} className={join(css.input, css.textarea)} />
+    </label>
+  );
+}
+
 export const Row = ({ children }: { children: ReactNode }) => <div className={css.row}>{children}</div>;
 export const Muted = ({ children }: { children: ReactNode }) => <div className={css.muted}>{children}</div>;
 export const Card = ({ className, ...rest }: ComponentProps<'div'>) => (

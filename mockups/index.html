@@ -12,7 +12,7 @@
 
 *{box-sizing:border-box}
 body{margin:0;background:#E9E7E6;color:#2b2b2b;font-family:system-ui,Roboto,"Segoe UI",sans-serif;font-size:var(--fs);line-height:1.4}
-button,input{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 #ctl{padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center}
 #ctl div{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px}
@@ -29,7 +29,7 @@ h1{font-size:var(--fs-title);font-weight:500;margin:0;line-height:1.3}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 16px;gap:12px}
 .card{background:var(--card);border-radius:var(--r);padding:12px}
-.last{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;row-gap:4px}
+.last{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;row-gap:4px}
 .last .muted.h{grid-column:1/-1}
 .last b{font-size:18px;font-weight:500;display:block}
 .appts{overflow-y:auto;min-height:0}
@@ -72,7 +72,7 @@ input::placeholder{color:var(--muted);opacity:1}
 .add{width:var(--tap);flex:none;font-size:24px;padding:0}
 .shade{position:absolute;inset:0;background:#0008;display:flex;align-items:flex-end}
 .sheet{background:var(--bg);width:100%;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px}
-.log{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;text-align:left;border-top:1px solid var(--line)}
+.log{width:100%;min-height:60px;padding:6px 0;display:flex;align-items:center;gap:12px;text-align:left;border-top:1px solid var(--line)}
 .log:first-child{border-top:0}
 .log svg{flex:none}
 .log .body{flex:1;min-width:0}
@@ -80,6 +80,22 @@ input::placeholder{color:var(--muted);opacity:1}
 .logs{flex:1;min-height:0;overflow-y:auto;padding:0 12px}
 .logs>p{margin:12px 0}
 .field{flex:1;min-width:0}.field input{width:100%}
+textarea{display:block;width:100%;height:76px;resize:none;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:12px}
+.kinds .btn{padding:0 2px}
+.pick{position:relative;min-height:var(--tap);display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer}
+.pick h1{display:flex;gap:8px;align-items:center;justify-content:center}
+.pick h1 svg{width:20px;height:20px;color:var(--accent-text);flex:none}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pick:focus-within{outline:2px solid var(--accent-text);border-radius:8px}
+.other{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--soft);border-color:var(--soft);font-weight:500}
+.week{width:100%;border-collapse:collapse;font-size:var(--fs-small);font-variant-numeric:tabular-nums;table-layout:fixed}
+.week th{font-weight:400;color:var(--muted);padding:4px 0;vertical-align:bottom}
+.week th:first-child{width:76px;text-align:left}.week .sl{width:62px}
+.week td{border-top:1px solid var(--line);text-align:center;height:var(--tap);padding:0}
+.week td button{width:100%;height:var(--tap);text-align:left;color:var(--accent-text);font-weight:500}
+.week tr.on td{background:var(--soft)}.week tr>:first-child{padding-left:4px}
+.hello{position:absolute;inset:0;z-index:2;width:100%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;font-size:var(--fs-title);font-weight:500}
+.hello span{font-size:48px;line-height:1}
 :focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
 
 @media (min-width:800px){body{display:flex;flex-direction:column}#ctl{order:-1}}
@@ -96,17 +112,18 @@ input::placeholder{color:var(--muted);opacity:1}
 <div id="ctl"></div>
 <script>
 const T={
-vi:{loc:'vi-VN',today:'Hôm nay',cal:'Lịch',hist:'Lịch sử',set:'Cài đặt',since:'Đã qua từ lần gần nhất',feed:'Bú',sleep:'Ngủ',diaper:'Tã',none:'Chưa có',now:'Đang ghi',appts:'Lịch hẹn hôm nay',noAppts:'Hôm nay không có lịch hẹn',feedBy:'Cữ bú',L:'Trái',R:'Phải',B:'Bình',which:'Loại tã',wet:'Ướt',dirty:'Bẩn',both:'Cả hai',amount:'Lượng sữa, ml (không bắt buộc)',skip:'Bỏ qua',stop:'Dừng',undo:'Hoàn tác',saved:'Đã ghi',started:'Đã bắt đầu',del:'Xóa',deleted:'Đã xóa',save:'Lưu',cancel:'Hủy',add:'Thêm việc...',addBtn:'Thêm',noEv:'Chưa có việc nào',remind:'Nhắc tôi',gcal:'Mở Google Calendar',need:'Hãy nhập tên việc',lang:'Ngôn ngữ',color:'Màu',light:'Ban ngày',night:'Ban đêm',close:'Xong',off:'Đang mất mạng. Vẫn ghi được bình thường.',back:'Ghi bù',edit:'Sửa',from:'Bắt đầu',to:'Kết thúc',badTime:'Giờ chưa đúng hoặc chưa tới',noLog:'Ngày này chưa ghi gì',pday:'Ngày trước',nday:'Ngày sau',h:'g',m:'p',prev:'Tháng trước',next:'Tháng sau',time:'Giờ',
+vi:{loc:'vi-VN',other:'Khác',note:'Ghi chú',needNote:'Hãy nhập ghi chú',date:'Ngày',pickDay:'Chọn ngày',week:'7 ngày qua',sum:'Tổng trong ngày',thisDay:'trong ngày này',n:{vit:'Uống vitamin D',bath:'Tắm',long:'Tập nằm sấp 5 phút trên thảm ở phòng khách, bé ngẩng đầu được vài giây rồi mỏi'},today:'Hôm nay',cal:'Lịch',hist:'Lịch sử',set:'Cài đặt',since:'Đã qua từ lần gần nhất',feed:'Bú',sleep:'Ngủ',diaper:'Tã',none:'Chưa có',now:'Đang ghi',appts:'Lịch hẹn hôm nay',noAppts:'Hôm nay không có lịch hẹn',feedBy:'Cữ bú',L:'Trái',R:'Phải',B:'Bình',which:'Loại tã',wet:'Ướt',dirty:'Bẩn',both:'Cả hai',amount:'Lượng sữa, ml (không bắt buộc)',skip:'Bỏ qua',stop:'Dừng',undo:'Hoàn tác',saved:'Đã ghi',started:'Đã bắt đầu',del:'Xóa',deleted:'Đã xóa',save:'Lưu',cancel:'Hủy',add:'Thêm việc...',addBtn:'Thêm',noEv:'Chưa có việc nào',remind:'Nhắc tôi',gcal:'Mở Google Calendar',need:'Hãy nhập tên việc',lang:'Ngôn ngữ',color:'Màu',light:'Ban ngày',night:'Ban đêm',close:'Xong',off:'Đang mất mạng. Vẫn ghi được bình thường.',back:'Ghi bù',edit:'Sửa',from:'Bắt đầu',to:'Kết thúc',badTime:'Giờ chưa đúng hoặc chưa tới',noLog:'Ngày này chưa ghi gì',pday:'Ngày trước',nday:'Ngày sau',h:'g',m:'p',prev:'Tháng trước',next:'Tháng sau',time:'Giờ',
  ev:{a:'Khám bé',b:'Bà ngoại đến',c:'Mua tã',d:'Siêu âm',e:'Ông nội',long:'Khám sức khỏe định kỳ tháng đầu tiên ở bệnh viện nhi'}},
-en:{loc:'en-GB',today:'Today',cal:'Calendar',hist:'History',set:'Settings',since:'Time since last',feed:'Feed',sleep:'Sleep',diaper:'Nappy',none:'None yet',now:'Running',appts:'Appointments today',noAppts:'No appointments today',feedBy:'Feeding',L:'Left',R:'Right',B:'Bottle',which:'Nappy type',wet:'Wet',dirty:'Dirty',both:'Both',amount:'Milk amount, ml (optional)',skip:'Skip',stop:'Stop',undo:'Undo',saved:'Saved',started:'Started',del:'Delete',deleted:'Deleted',save:'Save',cancel:'Cancel',add:'Add event...',addBtn:'Add',noEv:'Nothing planned',remind:'Remind me',gcal:'Opens Google Calendar',need:'Enter a name first',lang:'Language',color:'Colour',light:'Day',night:'Night',close:'Done',off:'You are offline. Recording still works.',back:'Add past entry',edit:'Edit',from:'Start',to:'End',badTime:'Time is wrong or still to come',noLog:'Nothing recorded this day',pday:'Previous day',nday:'Next day',h:'h',m:'m',prev:'Previous month',next:'Next month',time:'Time',
+en:{loc:'en-GB',other:'Other',note:'Note',needNote:'Enter a note first',date:'Date',pickDay:'Choose a day',week:'Last 7 days',sum:'Day total',thisDay:'on this day',n:{vit:'Vitamin D',bath:'Bath',long:'Tummy time for 5 minutes on the living room mat, held the head up for a few seconds'},today:'Today',cal:'Calendar',hist:'History',set:'Settings',since:'Time since last',feed:'Feed',sleep:'Sleep',diaper:'Nappy',none:'None yet',now:'Running',appts:'Appointments today',noAppts:'No appointments today',feedBy:'Feeding',L:'Left',R:'Right',B:'Bottle',which:'Nappy type',wet:'Wet',dirty:'Dirty',both:'Both',amount:'Milk amount, ml (optional)',skip:'Skip',stop:'Stop',undo:'Undo',saved:'Saved',started:'Started',del:'Delete',deleted:'Deleted',save:'Save',cancel:'Cancel',add:'Add event...',addBtn:'Add',noEv:'Nothing planned',remind:'Remind me',gcal:'Opens Google Calendar',need:'Enter a name first',lang:'Language',color:'Colour',light:'Day',night:'Night',close:'Done',off:'You are offline. Recording still works.',back:'Add past entry',edit:'Edit',from:'Start',to:'End',badTime:'Time is wrong or still to come',noLog:'Nothing recorded this day',pday:'Previous day',nday:'Next day',h:'h',m:'m',prev:'Previous month',next:'Next month',time:'Time',
  ev:{a:'Check-up',b:'Grandma visits',c:'Buy nappies',d:'Ultrasound',e:'Grandpa',long:'First month routine check-up at the children\'s hospital'}},
-de:{loc:'de-DE',today:'Heute',cal:'Kalender',hist:'Verlauf',set:'Einstellungen',since:'Zeit seit dem letzten Mal',feed:'Füttern',sleep:'Schlaf',diaper:'Windel',none:'Noch nichts',now:'Läuft',appts:'Termine heute',noAppts:'Heute keine Termine',feedBy:'Mahlzeit',L:'Links',R:'Rechts',B:'Flasche',which:'Art der Windel',wet:'Nass',dirty:'Voll',both:'Beides',amount:'Milchmenge, ml (freiwillig)',skip:'Weiter',stop:'Stopp',undo:'Rückgängig',saved:'Gespeichert',started:'Gestartet',del:'Löschen',deleted:'Gelöscht',save:'Speichern',cancel:'Abbrechen',add:'Neuer Termin...',addBtn:'Hinzufügen',noEv:'Nichts geplant',remind:'Erinnern',gcal:'Öffnet Google Kalender',need:'Bitte Namen eingeben',lang:'Sprache',color:'Farbe',light:'Tag',night:'Nacht',close:'Fertig',off:'Kein Netz. Eintragen geht trotzdem.',back:'Nachtragen',edit:'Bearbeiten',from:'Beginn',to:'Ende',badTime:'Zeit stimmt nicht oder liegt in der Zukunft',noLog:'An diesem Tag nichts eingetragen',pday:'Voriger Tag',nday:'Nächster Tag',h:'h',m:'m',prev:'Voriger Monat',next:'Nächster Monat',time:'Uhrzeit',
+de:{loc:'de-DE',other:'Anderes',note:'Notiz',needNote:'Bitte Notiz eingeben',date:'Datum',pickDay:'Tag wählen',week:'Letzte 7 Tage',sum:'Summe des Tages',thisDay:'an diesem Tag',n:{vit:'Vitamin D',bath:'Baden',long:'5 Minuten Bauchlage auf der Matte im Wohnzimmer, Kopf ein paar Sekunden gehoben'},today:'Heute',cal:'Kalender',hist:'Verlauf',set:'Einstellungen',since:'Zeit seit dem letzten Mal',feed:'Füttern',sleep:'Schlaf',diaper:'Windel',none:'Noch nichts',now:'Läuft',appts:'Termine heute',noAppts:'Heute keine Termine',feedBy:'Mahlzeit',L:'Links',R:'Rechts',B:'Flasche',which:'Art der Windel',wet:'Nass',dirty:'Voll',both:'Beides',amount:'Milchmenge, ml (freiwillig)',skip:'Weiter',stop:'Stopp',undo:'Rückgängig',saved:'Gespeichert',started:'Gestartet',del:'Löschen',deleted:'Gelöscht',save:'Speichern',cancel:'Abbrechen',add:'Neuer Termin...',addBtn:'Hinzufügen',noEv:'Nichts geplant',remind:'Erinnern',gcal:'Öffnet Google Kalender',need:'Bitte Namen eingeben',lang:'Sprache',color:'Farbe',light:'Tag',night:'Nacht',close:'Fertig',off:'Kein Netz. Eintragen geht trotzdem.',back:'Nachtragen',edit:'Bearbeiten',from:'Beginn',to:'Ende',badTime:'Zeit stimmt nicht oder liegt in der Zukunft',noLog:'An diesem Tag nichts eingetragen',pday:'Voriger Tag',nday:'Nächster Tag',h:'h',m:'m',prev:'Voriger Monat',next:'Nächster Monat',time:'Uhrzeit',
  ev:{a:'Kinderarzt',b:'Oma kommt',c:'Windeln kaufen',d:'Ultraschall',e:'Opa',long:'Vorsorgeuntersuchung im ersten Monat in der Kinderklinik'}}
 };
 const I={
 feed:'<path d="M10 2h4M9 6h6l1 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10zM12 2v4M8 14h4M8 18h4"/>',
 sleep:'<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>',
 diaper:'<path d="M3 6h18v4c-4 0-6 4-6 8H9c0-4-2-8-6-8zM3 10h4M17 10h4"/>',
+other:'<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 8h8M8 12h5"/>',
 home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
 hist:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
 set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
@@ -120,21 +137,23 @@ const TODAY=key(new Date(BASE));
 const ms=(d,hm)=>new Date(d+'T'+hm).getTime();
 const hm=x=>{const d=new Date(x);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const LOG=[['2027-03-31','feed','11:50','12:10','L'],['2027-03-31','sleep','12:20','13:35'],['2027-03-31','diaper','13:15',null,'wet'],['2027-03-31','sleep','09:20','11:20'],['2027-03-31','feed','08:45','09:05','R'],['2027-03-31','diaper','08:30',null,'both'],['2027-03-31','feed','05:30','05:45','B',90],
-['2027-03-30','sleep','22:00','01:30'],['2027-03-30','feed','21:30','21:50','L'],['2027-03-30','diaper','18:10',null,'dirty'],['2027-03-30','feed','17:40','18:00','R']]
-.map(([d,k,a,b,v,ml],i)=>({id:i+1,k,s:ms(d,a),e:b?ms(d,b)+(b<a?864e5:0):null,v,ml}));
+['2027-03-30','sleep','22:00','01:30'],['2027-03-30','feed','21:30','21:50','L'],['2027-03-30','diaper','18:10',null,'dirty'],['2027-03-30','feed','17:40','18:00','R'],
+['2027-03-31','other','10:30',null,,,'vit'],['2027-03-30','other','17:00',null,,,'bath'],['2027-03-30','sleep','13:00','16:20'],['2027-03-30','feed','11:10','11:30','L'],['2027-03-30','feed','07:20','07:35','B',80],['2027-03-30','diaper','07:10',null,'wet'],
+...[25,26,27,28,29].flatMap((n,i)=>{const d='2027-03-'+n;return [['sleep','21:'+(10+i*7),'02:'+(10+i*5)],['sleep','09:00','11:'+(15+i*6)],['sleep','13:10','16:'+(10+i*9)],['feed','02:40','03:00','L'],['feed','06:10','06:30','R'],['feed','08:20','08:40','L'],['feed','11:50','12:10','R'],['feed','16:50','17:05','B',60+i*10],['feed','20:20','20:40','L'],...(i%2?[['feed','18:40','18:55','B',90]]:[]),['diaper','03:05',null,'wet'],['diaper','08:45',null,'both'],['diaper','12:15',null,'wet'],['diaper','17:10',null,'dirty'],...(i%2?[]:[['diaper','20:45',null,'wet']]),['other','10:30',null,,,'vit']].map(l=>[d,...l])})]
+.map(([d,k,a,b,v,ml,nk],i)=>({id:i+1,k,s:ms(d,a),e:b?ms(d,b)+(b<a?864e5:0):null,v,ml,nk}));
 
 function fresh(state){
   const empty=state==='empty';
-  const s={log:empty?[]:LOG.map(l=>({...l})),run:{},src:'L',dock:'src',
+  const s={log:empty?[]:LOG.map(l=>({...l,nk:l.nk&&state==='long'?'long':l.nk})),run:{},src:'L',dock:'src',
     ev:empty?[]:[{id:1,d:'2027-03-04',t:'09:00',k:'d'},{id:2,d:'2027-03-12',t:'17:00',k:'c'},{id:3,d:'2027-03-24',t:'11:00',k:'e'},{id:4,d:TODAY,t:'15:30',k:state==='long'?'long':'a'},{id:5,d:TODAY,t:'18:00',k:'b'}]};
   if(state==='running')s.run.feed=BASE-12*MIN;
   return s;
 }
-const ui={lang:'vi',mode:'day',screen:'today',state:'normal',accent:'pink'};
+const ui={lang:'vi',mode:'day',screen:'today',state:'normal',accent:'pink',hello:'play'};
 const phones=[];
 
-function Phone(accent,el){
-  let s=fresh(ui.state),undo=null,toast=null,timer,sheet=false,sel=TODAY,ym=[2027,2],edit=null,err=false,draft={n:'',t:'09:00'},hd=TODAY,form=null,ferr=false;
+function Phone(el){
+  let s=fresh(ui.state),undo=null,toast=null,timer,sheet=false,sel=TODAY,ym=[2027,2],edit=null,err=false,draft={n:'',t:'09:00'},hd=TODAY,form=null,ferr='',week=false;
   const t=()=>T[ui.lang];
   const nm=e=>e.n??t().ev[e.k];
   const dur=ms=>{const m=Math.max(0,Math.floor(ms/MIN)),h=Math.floor(m/60);return h?`${h}${t().h} ${m%60}${t().m}`:`${m}${t().m}`};
@@ -145,22 +164,46 @@ function Phone(accent,el){
   const say=(msg,canUndo)=>{toast={msg,canUndo};clearTimeout(timer);timer=setTimeout(()=>{toast=null;draw()},5000)};
   const snap=()=>{undo=JSON.stringify(s)};
 
-  const put=(k,a,b,v,ml)=>s.log.push({id:Date.now()+Math.random(),k,s:a,e:b,v,ml});
+  const put=(k,a,b,v,ml,n)=>s.log.push({id:Date.now()+Math.random(),k,s:a,e:b,v,ml,n});
+  const note=l=>l.n??(l.nk?t().n[l.nk]:'');
+  const plus=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return key(x)};
+  // Phần của một mục nằm trong ngày d: giấc ngủ qua nửa đêm được chia cho hai ngày.
+  const inDay=(l,d)=>Math.max(0,Math.min(l.e,ms(plus(d,1),'00:00'))-Math.max(l.s,ms(d,'00:00')));
+  const onDay=(l,d)=>key(new Date(l.s))===d||(l.k==='sleep'&&l.e&&inDay(l,d)>0);
+  function stats(d){
+    const run=Object.keys(s.run).map(k=>({k,s:s.run[k],e:now(),v:s.src})),l=[...s.log,...run],own=l.filter(l=>key(new Date(l.s))===d),
+      feeds=own.filter(l=>l.k==='feed'),nap=own.filter(l=>l.k==='diaper');
+    return{any:l.some(l=>onDay(l,d)),feed:feeds.length,ml:feeds.reduce((a,l)=>a+(l.v==='B'&&l.ml||0),0),sleep:l.filter(l=>l.k==='sleep').reduce((a,l)=>a+inDay(l,d),0),
+      diaper:nap.length,wet:nap.filter(l=>l.v!=='dirty').length,dirty:nap.filter(l=>l.v!=='wet').length};
+  }
   function hist(){
-    const x=t(),l=s.log.filter(l=>key(new Date(l.s))===hd).sort((a,b)=>b.s-a.s);
-    return `<div class="top" style="padding-left:4px"><button class="icon" data-a="hday" data-v="-1" aria-label="${x.pday}">${svg('prev')}</button><div style="text-align:center"><h1>${hd===TODAY?x.today:long(hd)}</h1>${hd===TODAY?`<div class="muted">${long(hd)}</div>`:''}</div><button class="icon" data-a="hday" data-v="1" aria-label="${x.nday}" ${hd===TODAY?'style="visibility:hidden"':''}>${svg('next')}</button></div>
-    <div class="main"><div class="card logs">${l.map(l=>{const sub=[l.e?dur(l.e-l.s):'',l.ml?l.ml+' ml':''].filter(Boolean).join(', ');return `<button class="log" data-a="ledit" data-v="${l.id}">${svg(l.k)}<span class="body">${x[l.k]}${l.v?', '+(l.k==='diaper'?x[l.v].toLowerCase():x[l.v]):''}${sub?`<br><span class="muted">${sub}</span>`:''}</span><time>${hm(l.s)}${l.e?' – '+hm(l.e):''}</time></button>`}).join('')||`<p>${x.noLog}</p>`}</div>
-      <div class="row"><button class="btn on" data-a="lnew">${x.back}</button></div></div>`;
+    const x=t(),l=s.log.filter(l=>onDay(l,hd)).sort((a,b)=>b.s-a.s),z=stats(hd);
+    return `<div class="top" style="padding-left:4px"><button class="icon" data-a="hday" data-v="-1" aria-label="${x.pday}">${svg('prev')}</button><label class="pick"><h1>${hd===TODAY?x.today:long(hd)}${svg('cal')}</h1>${hd===TODAY?`<span class="muted">${long(hd)}</span>`:''}<input type="date" data-h max="${TODAY}" value="${hd}" aria-label="${x.pickDay}"></label><button class="icon" data-a="hday" data-v="1" aria-label="${x.nday}" ${hd===TODAY?'style="visibility:hidden"':''}>${svg('next')}</button></div>
+    <div class="main"><div class="card last"><div class="muted h">${x.sum}</div>
+        <div><div class="muted">${x.feed}</div><b>${z.feed}</b><div class="muted">${x.B} ${z.ml} ml</div></div>
+        <div><div class="muted">${x.sleep}</div><b>${dur(z.sleep)}</b></div>
+        <div><div class="muted">${x.diaper}</div><b>${z.diaper}</b><div class="muted">${x.wet} ${z.wet}, ${x.dirty.toLowerCase()} ${z.dirty}</div></div></div>
+      <div class="card logs">${l.map(l=>{const part=l.k==='sleep'&&inDay(l,hd)<l.e-l.s,sub=[l.e?dur(l.e-l.s):'',part?dur(inDay(l,hd))+' '+x.thisDay:'',l.k==='other'?esc(note(l)):'',l.ml?l.ml+' ml':''].filter(Boolean).join(', ');return `<button class="log" data-a="ledit" data-v="${l.id}">${svg(l.k)}<span class="body">${x[l.k]}${l.v?', '+(l.k==='diaper'?x[l.v].toLowerCase():x[l.v]):''}${sub?`<br><span class="muted">${sub}</span>`:''}</span><time>${hm(l.s)}${l.e?' – '+hm(l.e):''}</time></button>`}).join('')||`<p>${x.noLog}</p>`}</div>
+      <div class="row"><button class="btn" data-a="week">${x.week}</button><button class="btn on" data-a="lnew">${x.back}</button></div></div>`;
+  }
+  const dlabel=d=>t().date+(d?': '+long(d):'');
+  function weekly(){
+    const x=t();
+    return `<div class="shade"><div class="sheet" role="dialog" aria-label="${x.week}"><h1>${x.week}</h1><div class="card" style="padding:4px 8px"><table class="week"><tr><th>${x.date}</th><th>${x.feed}</th><th>${x.B} ml</th><th class="sl">${x.sleep}</th><th>${x.wet}</th><th>${x.dirty}</th></tr>
+      ${[0,1,2,3,4,5,6].map(i=>{const d=plus(TODAY,-i),z=stats(d);return `<tr class="${d===hd?'on':''}"><td><button data-a="wday" data-v="${d}" aria-label="${long(d)}">${i?fmt(d,{weekday:'short'}).replace('.','')+' '+new Date(d+'T12:00').getDate()+'/'+(+d.slice(5,7)):x.today}</button></td>${(z.any?[z.feed,z.ml,dur(z.sleep),z.wet,z.dirty]:['–','–','–','–','–']).map(v=>`<td>${v}</td>`).join('')}</tr>`}).join('')}</table></div>
+      <button class="btn" style="flex:none;margin-top:8px" data-a="week">${x.close}</button></div></div>`;
   }
   function entry(){
-    const x=t(),f=form,o=(k,v,l)=>`<button class="btn ${f[k]===v?'on':''}" data-a="fset" data-v="${k}:${v}" aria-pressed="${f[k]===v}">${l}</button>`;
+    const x=t(),f=form,point=f.k==='diaper'||f.k==='other',title=f.quick?x.other:f.id?x.edit:x.back,o=(k,v,l)=>`<button class="btn ${f[k]===v?'on':''}" data-a="fset" data-v="${k}:${v}" aria-pressed="${f[k]===v}">${l}</button>`;
     const inp=(k,l,type)=>`<label class="field"><span class="muted">${l}</span><input data-g="${k}" type="${type}" ${type==='number'?'min="0" inputmode="numeric"':''} value="${esc(f[k]??'')}"></label>`;
-    return `<div class="shade"><div class="sheet" role="dialog" aria-label="${f.id?x.edit:x.back}"><h1>${f.id?x.edit:x.back}</h1><div class="muted">${long(hd)}</div>
-      <div class="row">${['feed','sleep','diaper'].map(k=>o('k',k,x[k])).join('')}</div>
-      ${f.k==='sleep'?'':`<div class="muted">${f.k==='feed'?x.feedBy:x.which}</div><div class="row">${(f.k==='feed'?['L','R','B']:['wet','dirty','both']).map(v=>o('v',v,x[v])).join('')}</div>`}
-      <div class="row">${f.k==='diaper'?inp('a',x.time,'time'):inp('a',x.from,'time')+inp('b',x.to,'time')}</div>
+    return `<div class="shade"><div class="sheet" role="dialog" aria-label="${title}"><h1>${title}</h1>
+      ${f.quick?'':`<div class="row kinds">${['feed','sleep','diaper','other'].map(k=>o('k',k,x[k])).join('')}</div>`}
+      ${f.k==='sleep'||f.k==='other'?'':`<div class="muted">${f.k==='feed'?x.feedBy:x.which}</div><div class="row">${(f.k==='feed'?['L','R','B']:['wet','dirty','both']).map(v=>o('v',v,x[v])).join('')}</div>`}
+      ${f.k==='other'?`<label><span class="muted">${x.note}</span><textarea data-g="n" maxlength="200">${esc(f.n??'')}</textarea></label>`:''}
+      <label class="field" style="flex:none"><span class="muted" data-dl>${dlabel(f.d)}</span><input data-g="d" type="date" max="${TODAY}" value="${f.d}"></label>
+      <div class="row">${point?inp('a',x.time,'time'):inp('a',x.from,'time')+inp('b',x.to,'time')}</div>
       ${f.k==='feed'&&f.v==='B'?`<div class="row">${inp('ml',x.amount,'number')}</div>`:''}
-      ${ferr?`<div class="err" role="alert">${x.badTime}</div>`:''}
+      ${ferr?`<div class="err" role="alert">${x[ferr]}</div>`:''}
       <div class="row" style="margin-top:8px">${f.id?`<button class="btn" data-a="ldel">${x.del}</button>`:''}<button class="btn" data-a="lcancel">${x.cancel}</button><button class="btn on" data-a="lsave">${x.save}</button></div></div></div>`;
   }
   function today(){
@@ -176,7 +219,7 @@ function Phone(accent,el){
     <div class="main">${ui.state==='offline'?`<div class="offline">${x.off}</div>`:''}
       <div class="card last"><div class="muted h">${x.since}</div>${['feed','sleep','diaper'].map(k=>`<div><div class="muted">${x[k]}</div><b>${last(k)}</b></div>`).join('')}</div>
       <div class="card appts"><div class="muted">${x.appts}</div>${list.map(e=>`<div class="appt"><time>${e.t}</time><span>${esc(nm(e))}</span></div>`).join('')||`<div>${x.noAppts}</div>`}</div>
-      <div class="bottom"><div class="dock">${dock}</div><div class="row">${['feed','sleep','diaper'].map(rec).join('')}</div></div></div>`;
+      <div class="bottom"><div class="dock">${dock}</div><div class="row">${['feed','sleep','diaper'].map(rec).join('')}</div><button class="btn other" data-a="onew">${svg('other')}${x.other}</button></div></div>`;
   }
   function calendar(){
     const x=t(),[y,m]=ym,first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
@@ -200,11 +243,11 @@ function Phone(accent,el){
   }
   function draw(){
     const x=t(),scr=ui.screen;
-    el.className=`phone ${accent} ${ui.mode}`;el.lang=ui.lang;
-    el.style.setProperty('--toast',scr==='today'?'278px':'132px');
+    el.className=`phone pink ${ui.mode}`;el.lang=ui.lang;
+    el.style.setProperty('--toast',scr==='today'?'338px':'132px');
     el.innerHTML=(scr==='today'?today():scr==='cal'?calendar():hist())
       +`<nav class="nav">${[['today','home'],['cal','cal'],['hist','hist']].map(([k,i])=>`<button data-a="go" data-v="${k}" ${scr===k?'aria-current="page"':''}>${svg(i)}${x[k]}</button>`).join('')}</nav>`
-      +(toast?`<div class="toast" role="status"><span>${esc(toast.msg)}</span>${toast.canUndo?`<button data-a="undo">${x.undo}</button>`:''}</div>`:'')+(sheet?settings():'')+(form?entry():'');
+      +(toast?`<div class="toast" role="status"><span>${esc(toast.msg)}</span>${toast.canUndo?`<button data-a="undo">${x.undo}</button>`:''}</div>`:'')+(sheet?settings():'')+(week?weekly():'')+(form?entry():'')+(ui.hello!=='off'?`<button class="hello" data-a="hello" lang="en">This app is for baby Bún<span>❤️</span></button>`:'');
   }
   const act={
     go(v){ui.screen=v;toast=null;all()},lang(v){ui.lang=v;toast=null;all()},mode(v){ui.mode=v;all()},sheet(){sheet=!sheet},
@@ -218,16 +261,19 @@ function Phone(accent,el){
     diaper(v){s.dock='src';snap();put('diaper',now(),null,v);say(`${t().saved}: ${t().diaper}, ${t()[v].toLowerCase()}`,true)},
     amount(v){s.dock='src';if(v)s.log[s.log.length-1].ml=+v;if(v)say(`${t().saved}: ${v} ml`)},
     undo(){s=JSON.parse(undo);toast=null},
-    hday(v){const d=new Date(hd+'T12:00');d.setDate(d.getDate()+ +v);hd=key(d)},
-    lnew(){const a=hd===TODAY?Math.max(ms(hd,'00:00'),now()-30*MIN):ms(hd,'12:00');ferr=false;form={k:'feed',v:s.src,a:hm(a),b:hm(a+15*MIN)}},
-    ledit(v){const l=s.log.find(l=>l.id==v);ferr=false;form={id:l.id,k:l.k,v:l.v,a:hm(l.s),b:hm(l.e||l.s+15*MIN),ml:l.ml}},
-    fset(p){const [k,v]=p.split(':');if(k==='k'&&form.k!==v)form.v={feed:s.src,diaper:'wet'}[v];form[k]=v;ferr=false},
+    hello(){hello('off')},week(){week=!week},wday(v){hd=v;week=false},
+    hday(v){hd=plus(hd,+v)},
+    onew(){ferr='';s.dock='src';form={quick:true,k:'other',d:TODAY,a:hm(now()),b:hm(now())}},
+    lnew(){const a=hd===TODAY?Math.max(ms(hd,'00:00'),now()-30*MIN):ms(hd,'12:00');ferr='';form={k:'feed',d:hd,v:s.src,a:hm(a),b:hm(a+15*MIN)}},
+    ledit(v){const l=s.log.find(l=>l.id==v);ferr='';form={id:l.id,d:key(new Date(l.s)),n:note(l),k:l.k,v:l.v,a:hm(l.s),b:hm(l.e||l.s+15*MIN),ml:l.ml}},
+    fset(p){const [k,v]=p.split(':');if(k==='k'&&form.k!==v)form.v={feed:s.src,diaper:'wet'}[v];form[k]=v;ferr=''},
     lcancel(){form=null},
-    lsave(){const f=form,a=f.a?ms(hd,f.a):NaN;let b=f.k==='diaper'?null:f.b?ms(hd,f.b):NaN;if(b!==null&&b<a)b+=864e5;
-      if(!(a<=now())||(b!==null&&(!(b<=now())||b-a>16*60*MIN))){ferr=true;return}
+    lsave(){const f=form,o=f.k==='other',n=(f.n??'').trim(),a=f.a&&f.d?ms(f.d,f.a):NaN;let b=f.k==='diaper'||o?null:f.b&&f.d?ms(f.d,f.b):NaN;
+      if(o&&!n){ferr='needNote';return}if(b!==null&&b<a)b+=864e5;
+      if(!(a<=now())||(b!==null&&(!(b<=now())||b-a>16*60*MIN))){ferr='badTime';return}
       snap();const ml=f.k==='feed'&&f.v==='B'&&f.ml>0?Math.round(+f.ml):undefined;
-      if(f.id)Object.assign(s.log.find(l=>l.id===f.id),{k:f.k,s:a,e:b,v:f.v,ml});else put(f.k,a,b,f.v,ml);
-      form=null;say(`${t().saved}: ${t()[f.k]}`,true)},
+      if(f.id)Object.assign(s.log.find(l=>l.id===f.id),{k:f.k,s:a,e:b,v:f.v,ml,n:o?n:undefined,nk:undefined});else put(f.k,a,b,f.v,ml,o?n:undefined);
+      if(!f.quick)hd=f.d;form=null;say(`${t().saved}: ${t()[f.k]}`,true)},
     ldel(){snap();s.log=s.log.filter(l=>l.id!==form.id);form=null;say(t().deleted,true)},
     day(v){sel=v;edit=null;err=false;draft={n:'',t:'09:00'}},
     month(v){const d=new Date(ym[0],ym[1]+ +v,1);ym=[d.getFullYear(),d.getMonth()];act.day(key(d))},
@@ -239,13 +285,16 @@ function Phone(accent,el){
     del(){snap();s.ev=s.ev.filter(e=>e.id!==edit);act.day(sel);say(t().deleted,true)},
     remind(v){const e=s.ev.find(e=>e.id==v);say(`${t().gcal}: ${fmt(e.d,{day:'numeric',month:'numeric'})}, ${e.t}`)}
   };
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){act[b.dataset.a](b.dataset.v);draw()}});
-  el.addEventListener('input',e=>{if(e.target.dataset.g){form[e.target.dataset.g]=e.target.value;if(ferr){ferr=false;el.querySelector('.err')?.remove()}}if(e.target.dataset.f){draft[e.target.dataset.f]=e.target.value;if(err){err=false;el.querySelector('.err')?.remove()}}});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){act[b.dataset.a](b.dataset.v);draw();if(b.dataset.a==='onew')el.querySelector('textarea').focus()}else if(e.target.matches('[data-h]'))try{e.target.showPicker()}catch{}});
+  el.addEventListener('change',e=>{if(e.target.matches('[data-h]')){const v=e.target.value;if(v)hd=v<TODAY?v:TODAY;draw()}});
+  el.addEventListener('input',e=>{if(e.target.dataset.g){form[e.target.dataset.g]=e.target.value;if(e.target.dataset.g==='d')el.querySelector('[data-dl]').textContent=dlabel(form.d);if(ferr){ferr='';el.querySelector('.err')?.remove()}}if(e.target.dataset.f){draft[e.target.dataset.f]=e.target.value;if(err){err=false;el.querySelector('.err')?.remove()}}});
   setInterval(()=>el.querySelectorAll('[data-run]').forEach(n=>n.textContent=clock(now()-s.run[n.dataset.run])),1000);
-  return{draw,reset(){s=fresh(ui.state);toast=null;sheet=false;form=null;hd=TODAY;act.day(TODAY);ym=[2027,2]}};
+  return{draw,reset(){s=fresh(ui.state);toast=null;sheet=false;week=false;form=null;hd=TODAY;act.day(TODAY);ym=[2027,2]}};
 }
 
-const C={screen:['Màn hình',{today:'Hôm nay',cal:'Lịch',hist:'Lịch sử'}],mode:['Nền',{day:'Ban ngày',night:'Ban đêm'}],lang:['Ngôn ngữ',{vi:'Việt',en:'Anh',de:'Đức'}],state:['Tình huống',{normal:'Thường',empty:'Trống',running:'Đang bú',long:'Tên dài',offline:'Mất mạng'}]};
+const C={screen:['Màn hình',{today:'Hôm nay',cal:'Lịch',hist:'Lịch sử'}],mode:['Nền',{day:'Ban ngày',night:'Ban đêm'}],lang:['Ngôn ngữ',{vi:'Việt',en:'Anh',de:'Đức'}],state:['Tình huống',{normal:'Thường',empty:'Trống',running:'Đang bú',long:'Tên dài',offline:'Mất mạng'}],hello:['Màn hình chào',{play:'Phát lại (1 giây)',hold:'Giữ để xem'}]};
+let helloTimer;
+function hello(v){clearTimeout(helloTimer);ui.hello=v;if(v==='play'){ui.screen='today';helloTimer=setTimeout(()=>hello('off'),1000)}all()}
 function all(){
   phones.forEach(p=>p.draw());
   document.querySelectorAll('figure').forEach(f=>f.classList.toggle('off',f.dataset.c!==ui.accent));
@@ -253,10 +302,10 @@ function all(){
 }
 for(const [c,l] of [['pink','Hồng']]){
   const f=document.createElement('figure');f.dataset.c=c;f.innerHTML=`<figcaption>${l}</figcaption><div></div>`;
-  document.getElementById('stage').append(f);phones.push(Phone(c,f.lastChild));
+  document.getElementById('stage').append(f);phones.push(Phone(f.lastChild));
 }
-document.getElementById('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;ui[b.dataset.k]=b.dataset.v;if(b.dataset.k==='state')phones.forEach(p=>p.reset());all()};
-all();
+document.getElementById('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='hello')return hello(b.dataset.v);ui[b.dataset.k]=b.dataset.v;if(b.dataset.k==='state')phones.forEach(p=>p.reset());all()};
+hello('play');
 </script>
 </body>
 </html>

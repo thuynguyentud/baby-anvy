@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import { db } from './db';
 import { insert, remove, replace, type Saved } from './store';
-import { dayBounds } from './time';
+import { addDays, dayBounds } from './time';
 import type { DayKey, FeedContent, Log, LogContent, LogKind, SleepContent } from './types';
 import { useLive } from './useLive';
 
@@ -38,7 +38,8 @@ export function setAmount(id: string, amount_ml: number): Promise<Saved> {
   });
 }
 
-const isRunning = (log: Log) => log.kind !== 'diaper' && log.ended_at === null;
+/** A feed or sleep that has not been stopped. Other kinds never have an end. */
+export const isRunning = (log: Log) => (log.kind === 'feed' || log.kind === 'sleep') && log.ended_at === null;
 
 /** Newest visible log of a kind that `accept` allows. */
 async function latest(kind: LogKind, accept: (log: Log) => boolean): Promise<Log | null> {
@@ -51,16 +52,30 @@ async function latest(kind: LogKind, accept: (log: Log) => boolean): Promise<Log
   return found ?? null;
 }
 
+/** Logs that started on a local day, newest first. */
 export async function logsOnDay(day: DayKey): Promise<Log[]> {
   const { start, end } = dayBounds(day);
   const logs = await db.logs.where('started_at').between(start, end, true, false).reverse().sortBy('started_at');
   return logs.filter((log) => log.deleted_at === null);
 }
+
+/**
+ * Logs that belong to any of these local days, newest first: those that started then, and sleep that was still
+ * going on when the first day began. Sleep is searched up to two days back.
+ */
+export async function logsTouching(first: DayKey, last: DayKey): Promise<Log[]> {
+  const { start } = dayBounds(first);
+  const from = dayBounds(addDays(first, -2)).start;
+  const logs = await db.logs.where('started_at').between(from, dayBounds(last).end, true, false)
+    .reverse().sortBy('started_at');
+  return logs.filter((log) => log.deleted_at === null
+    && (log.started_at >= start || (log.kind === 'sleep' && (log.ended_at === null || log.ended_at > start))));
+}
+
 export const lastLog = (kind: LogKind) => latest(kind, (log) => !isRunning(log));
 export const runningLog = async (kind: 'feed' | 'sleep') => (await latest(kind, isRunning)) as TimedLog | null;
 
-/** Logs that started on a local day, newest first. */
-export const useLogsOnDay = (day: DayKey) => useLive(() => logsOnDay(day), [day]);
+export const useLogsTouching = (first: DayKey, last: DayKey) => useLive(() => logsTouching(first, last), [first, last]);
 
 /** The most recently started finished log of a kind; null if there is none. */
 export function useLastLog(kind: LogKind): Log | null | undefined {
