@@ -1,1 +1,3 @@
 .done { margin-top: 8px; }
+.sync { overflow-wrap: anywhere; }
+.form { display: flex; flex-direction: column; gap: 8px; }
