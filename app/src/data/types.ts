@@ -45,14 +45,15 @@ export interface DiaperContent {
   amount_ml: null;
 }
 
-/** Anything else worth keeping, e.g. a bath. */
+/** Anything else worth keeping, e.g. a bath. Has an activity, a note or both. */
 export interface OtherContent {
   kind: 'other';
   started_at: Instant;
   ended_at: null;
   detail: null;
   amount_ml: null;
-  note: string;
+  note?: string;
+  activity_id?: string;
 }
 
 export type LogContent = FeedContent | SleepContent | DiaperContent | OtherContent;
@@ -64,3 +65,17 @@ export interface EventContent {
   time: TimeOfDay;
 }
 export type CalendarEvent = EventContent & SyncFields;
+
+/** A kind of "other" activity the parents added themselves. Deleting one hides it; old logs still show its name. */
+export interface ActivityContent {
+  name: string;
+}
+export type Activity = ActivityContent & SyncFields;
+
+/** At least one of the two is known. */
+export interface MeasurementContent {
+  date: DayKey;
+  weight_g: number | null;
+  length_mm: number | null;
+}
+export type Measurement = MeasurementContent & SyncFields;

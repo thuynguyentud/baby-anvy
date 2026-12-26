@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { CalendarEvent, Log } from './types';
+import type { Activity, CalendarEvent, Log, Measurement } from './types';
 
 /** How far this phone has read each server table. */
 export interface Cursor {
@@ -7,9 +7,15 @@ export interface Cursor {
   synced_at: string;
 }
 
+/** Every table that is shared between phones. Activities come first, so a new log finds its name. */
+export const SHARED_TABLES = ['activities', 'logs', 'events', 'measurements'] as const;
+export type SharedTable = (typeof SHARED_TABLES)[number];
+
 export class BabyDb extends Dexie {
   logs!: Table<Log, string>;
   events!: Table<CalendarEvent, string>;
+  activities!: Table<Activity, string>;
+  measurements!: Table<Measurement, string>;
   cursors!: Table<Cursor, string>;
 
   constructor(name = 'baby-anvy') {
@@ -26,6 +32,10 @@ export class BabyDb extends Dexie {
     }).upgrade(async (tx) => {
       await tx.table('logs').toCollection().modify({ pending: 1 });
       await tx.table('events').toCollection().modify({ pending: 1 });
+    });
+    this.version(3).stores({
+      activities: 'id, pending',
+      measurements: 'id, date, pending',
     });
   }
 }

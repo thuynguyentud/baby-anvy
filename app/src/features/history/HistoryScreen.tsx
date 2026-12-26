@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useActivities } from '../../data/activities';
 import { isRunning, useLastLog, useLogsTouching } from '../../data/logs';
 import { addDays, dayKey, timeOfDay } from '../../data/time';
 import type { DayKey, Log } from '../../data/types';
@@ -9,9 +10,10 @@ import { history } from '../../i18n/history';
 import { Button, Card, Icon, IconButton, Muted, Row, Screen, useNow } from '../../ui';
 import { type EntryForm, formFromLog, newForm } from './entry';
 import { EntrySheet } from './EntrySheet';
+import { GrowthSheet } from './GrowthSheet';
 import css from './history.module.css';
 import { dayStats, msOnDay } from './stats';
-import { WeekSheet } from './WeekSheet';
+import { SummarySheet } from './SummarySheet';
 
 export function HistoryScreen() {
   const c = useMessages(common);
@@ -26,7 +28,7 @@ export function HistoryScreen() {
   const feedDetail = lastFeed?.kind === 'feed' ? lastFeed.detail : 'left';
   const [sheet, setSheet] = useState<{ initial: EntryForm; log: Log | null } | null>(null);
 
-  const [weekOpen, setWeekOpen] = useState(false);
+  const [open, setOpen] = useState<'summary' | 'growth' | null>(null);
   const logs = useLogsTouching(day, day);
 
   const goTo = (next: DayKey) => setPastDay(next < today ? next : null);
@@ -51,19 +53,21 @@ export function HistoryScreen() {
         />
       </Card>
       <Row>
-        <Button onClick={() => setWeekOpen(true)}>{t.week}</Button>
+        <Button onClick={() => setOpen('summary')}>{t.summary}</Button>
+        <Button onClick={() => setOpen('growth')}>{t.growth}</Button>
         <Button primary onClick={() => setSheet({ initial: newForm(day, Date.now(), feedDetail), log: null })}>
           {t.backfill}
         </Button>
       </Row>
       {sheet && <EntrySheet {...sheet} onMoved={goTo} onClose={() => setSheet(null)} />}
-      {weekOpen && (
-        <WeekSheet
+      {open === 'growth' && <GrowthSheet today={today} onClose={() => setOpen(null)} />}
+      {open === 'summary' && (
+        <SummarySheet
           today={today}
           selected={day}
           now={now}
-          onPick={(picked) => { goTo(picked); setWeekOpen(false); }}
-          onClose={() => setWeekOpen(false)}
+          onPick={(picked) => { goTo(picked); setOpen(null); }}
+          onClose={() => setOpen(null)}
         />
       )}
     </Screen>
@@ -100,12 +104,26 @@ function LogList(
   { logs, day, now, onOpen }: { logs: Log[] | undefined; day: DayKey; now: number; onOpen: (log: Log) => void },
 ) {
   const t = useMessages(history);
-  if (!logs) return null;
+  const activities = useActivities();
+  if (!logs || !activities) return null;
   if (logs.length === 0) return <p className={css.empty}>{t.empty}</p>;
-  return logs.map((log) => <LogRow key={log.id} log={log} day={day} now={now} onOpen={() => onOpen(log)} />);
+  const names = new Map(activities.map(({ id, name }) => [id, name]));
+  return logs.map((log) => (
+    <LogRow
+      key={log.id}
+      log={log}
+      activity={log.kind === 'other' && log.activity_id ? names.get(log.activity_id) : undefined}
+      day={day}
+      now={now}
+      onOpen={() => onOpen(log)}
+    />
+  ));
 }
 
-function LogRow({ log, day, now, onOpen }: { log: Log; day: DayKey; now: number; onOpen: () => void }) {
+function LogRow(
+  { log, activity, day, now, onOpen }:
+    { log: Log; activity: string | undefined; day: DayKey; now: number; onOpen: () => void },
+) {
   const c = useMessages(common);
   const t = useMessages(history);
   const format = useFormat();
@@ -113,7 +131,7 @@ function LogRow({ log, day, now, onOpen }: { log: Log; day: DayKey; now: number;
   const end = log.ended_at === null ? null : new Date(log.ended_at);
   const running = isRunning(log);
 
-  const title = [c[log.kind]];
+  const title = [activity ?? c[log.kind]];
   if (log.kind === 'feed') title.push(c[log.detail]);
   if (log.kind === 'diaper') title.push(c[log.detail].toLowerCase());
   const notes: string[] = [];
@@ -124,7 +142,7 @@ function LogRow({ log, day, now, onOpen }: { log: Log; day: DayKey; now: number;
     const part = msOnDay(log, day, now);
     if (log.kind === 'sleep' && part < total) notes.push(`${format.duration(part)} ${t.thisDay}`);
   }
-  if (log.kind === 'other') notes.push(log.note);
+  if (log.kind === 'other' && log.note) notes.push(log.note);
   if (log.amount_ml !== null) notes.push(`${log.amount_ml} ml`);
 
   return (

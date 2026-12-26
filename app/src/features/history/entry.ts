@@ -13,6 +13,8 @@ export interface EntryForm {
   end: TimeOfDay;
   amount: string;
   note: string;
+  /** One of the parents' own activities; only for "other". */
+  activity: string | null;
   /** Opened on a log still in progress, which stays so while `end` is empty. */
   running: boolean;
 }
@@ -34,7 +36,7 @@ export function newForm(day: DayKey, now: number, feedDetail: FeedDetail): Entry
     : new Date(`${day}T12:00`).getTime();
   return {
     day, kind: 'feed', feedDetail, diaperDetail: 'wet',
-    start: timeOfDay(new Date(start)), end: suggestedEnd(start, now), amount: '', note: '', running: false,
+    start: timeOfDay(new Date(start)), end: suggestedEnd(start, now), amount: '', note: '', activity: null, running: false,
   };
 }
 
@@ -50,7 +52,8 @@ export function formFromLog(log: Log, now: number, feedDetail: FeedDetail): Entr
     // A nappy or other activity has no end; the suggestion is used if its kind is changed.
     end: log.ended_at !== null ? timeOfDay(new Date(log.ended_at)) : running ? '' : suggestedEnd(start.getTime(), now),
     amount: log.amount_ml === null ? '' : String(log.amount_ml),
-    note: log.kind === 'other' ? log.note : '',
+    note: log.kind === 'other' ? log.note ?? '' : '',
+    activity: log.kind === 'other' ? log.activity_id ?? null : null,
     running,
   };
 }
@@ -67,7 +70,11 @@ export function toContent(form: EntryForm, now: number, old: Log | null): LogCon
 
   if (form.kind === 'other') {
     const note = form.note.trim();
-    return note === '' ? 'needNote' : { kind: 'other', detail: null, started_at, ended_at: null, amount_ml: null, note };
+    if (note === '' && form.activity === null) return 'needNote';
+    return {
+      kind: 'other', detail: null, started_at, ended_at: null, amount_ml: null,
+      ...(note !== '' && { note }), ...(form.activity !== null && { activity_id: form.activity }),
+    };
   }
 
   let ended_at: Instant | null;

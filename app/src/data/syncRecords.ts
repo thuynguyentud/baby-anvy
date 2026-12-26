@@ -1,8 +1,8 @@
 import type { Table } from 'dexie';
-import type { BabyDb } from './db';
+import { type BabyDb, SHARED_TABLES, type SharedTable } from './db';
 import type { SyncFields } from './types';
 
-export type SyncTable = 'logs' | 'events';
+export type SyncTable = SharedTable;
 export type RemoteRow = Record<string, unknown> & { id: string; updated_at: string; synced_at: string };
 /** The last row already read, in the order (synced_at, id). */
 export interface PullPosition {
@@ -26,7 +26,7 @@ const TIMES = ['started_at', 'ended_at', 'updated_at', 'deleted_at'];
 
 /** Sends this phone's changes, then fetches what other phones changed. Safe to repeat after any failure. */
 export async function syncRecords(db: BabyDb, remote: Remote, userId: string): Promise<void> {
-  for (const name of ['logs', 'events'] as const) {
+  for (const name of SHARED_TABLES) {
     const table = db.table<SyncFields, string>(name);
     await push(table, name, remote, userId);
     await pull(db, table, name, remote, userId);
@@ -74,8 +74,8 @@ async function pull(db: BabyDb, table: Table<SyncFields, string>, name: SyncTabl
 
 function toRow(record: SyncFields, name: SyncTable, userId: string): Record<string, unknown> {
   const { pending, ...row } = record;
-  // Every row of a batch needs the same columns; only "other" logs have a note.
-  return { ...(name === 'logs' && { note: null }), ...row, user_id: userId };
+  // Every row of a batch needs the same columns; only "other" logs have these two.
+  return { ...(name === 'logs' && { note: null, activity_id: null }), ...row, user_id: userId };
 }
 
 /** Back to the phone's format: times as Date.toISOString() writes them, so they still sort as text. */
@@ -85,6 +85,8 @@ function fromRow({ synced_at, ...row }: RemoteRow): SyncFields {
     const value = record[field];
     if (typeof value === 'string') record[field] = new Date(value).toISOString();
   }
-  if (record.note === null) delete record.note;
+  for (const field of ['note', 'activity_id']) {
+    if (record[field] === null) delete record[field];
+  }
   return record as unknown as SyncFields;
 }

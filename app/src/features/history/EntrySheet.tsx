@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
+import { useActivities } from '../../data/activities';
 import { addLog, deleteLog, logsOnDay, updateLog } from '../../data/logs';
 import { dayKey } from '../../data/time';
 import type { DayKey, Log } from '../../data/types';
 import { useMessages } from '../../i18n';
+import { activities as activityMessages } from '../../i18n/activities';
 import { common } from '../../i18n/common';
 import { useFormat } from '../../i18n/format';
 import { history } from '../../i18n/history';
-import { Button, Choice, ErrorText, Field, Muted, Row, Sheet, TextArea, useToast } from '../../ui';
+import { ActivityPicker, Button, Choice, ErrorText, Field, Muted, Row, Sheet, TextArea, TimeField, useToast } from '../../ui';
 import { type EntryError, type EntryForm, toContent } from './entry';
 import css from './history.module.css';
 
@@ -22,6 +24,8 @@ interface Props {
 export function EntrySheet({ initial, log, onMoved, onClose }: Props) {
   const c = useMessages(common);
   const t = useMessages(history);
+  const a = useMessages(activityMessages);
+  const activities = useActivities();
   const format = useFormat();
   const toast = useToast();
   const [form, setForm] = useState(initial);
@@ -54,7 +58,8 @@ export function EntrySheet({ initial, log, onMoved, onClose }: Props) {
     const content = toContent(form, Date.now(), current);
     if (typeof content === 'string') return content;
     const { undo } = await (log ? updateLog(log.id, content) : addLog(content));
-    toast.show({ message: `${c.saved}: ${c[content.kind]}`, undo });
+    const activity = content.kind === 'other' && activities?.find(({ id }) => id === content.activity_id);
+    toast.show({ message: `${c.saved}: ${activity ? activity.name : c[content.kind]}`, undo });
     if (!log || form.day !== initial.day) onMoved(form.day);
     return null;
   });
@@ -97,12 +102,15 @@ export function EntrySheet({ initial, log, onMoved, onClose }: Props) {
         />
       )}
       {form.kind === 'other' && (
-        <TextArea
-          label={c.note}
-          maxLength={200}
-          value={form.note}
-          onChange={(event) => change({ note: event.target.value })}
-        />
+        <>
+          <ActivityPicker value={form.activity} onChange={(activity) => change({ activity })} />
+          <TextArea
+            label={form.activity === null ? c.note : a.noteOptional}
+            maxLength={200}
+            value={form.note}
+            onChange={(event) => change({ note: event.target.value })}
+          />
+        </>
       )}
       <Field
         label={form.day ? `${c.date}: ${format.day(form.day)}` : c.date}
@@ -112,15 +120,8 @@ export function EntrySheet({ initial, log, onMoved, onClose }: Props) {
         onChange={(event) => change({ day: event.target.value })}
       />
       <Row>
-        <Field
-          label={timed ? t.start : c.time}
-          type="time"
-          value={form.start}
-          onChange={(event) => change({ start: event.target.value })}
-        />
-        {timed && (
-          <Field label={t.end} type="time" value={form.end} onChange={(event) => change({ end: event.target.value })} />
-        )}
+        <TimeField label={timed ? t.start : c.time} value={form.start} onChange={(start) => change({ start })} />
+        {timed && <TimeField label={t.end} value={form.end} onChange={(end) => change({ end })} />}
       </Row>
       {form.running && <Muted>{t.runningHint}</Muted>}
       {form.kind === 'feed' && form.feedDetail === 'bottle' && (

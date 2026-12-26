@@ -8,7 +8,7 @@ const NOW = Date.parse('2027-12-01T12:00:30Z');
 const save = (rest: Partial<OtherForm>, now = NOW) => toOther({ ...newOther(now), note: 'Bath', ...rest }, now, now);
 
 it('is filled with the current time and saves it exactly', () => {
-  expect(newOther(NOW)).toEqual({ note: '', day: '2027-12-01', time: '13:00' });
+  expect(newOther(NOW)).toEqual({ note: '', activity: null, day: '2027-12-01', time: '13:00' });
   expect(save({ note: ' Bath ' })).toEqual({
     kind: 'other', detail: null, started_at: '2027-12-01T12:00:30.000Z', ended_at: null, amount_ml: null, note: 'Bath',
   });
@@ -18,6 +18,12 @@ it('is filled with the current time and saves it exactly', () => {
 
 it('takes an earlier day and time', () => {
   expect(save({ day: '2027-11-30', time: '18:00' })).toMatchObject({ started_at: '2027-11-30T17:00:00.000Z' });
+});
+
+it('needs no note with an activity', () => {
+  expect(save({ note: ' ', activity: 'a' })).toEqual({
+    kind: 'other', detail: null, started_at: '2027-12-01T12:00:30.000Z', ended_at: null, amount_ml: null, activity_id: 'a',
+  });
 });
 
 it('rejects an empty note and a wrong time', () => {

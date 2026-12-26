@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { addActivity, hideActivity, renameActivity } from './activities';
 import { db } from './db';
 import { addEvent, deleteEvent, eventsBetween, updateEvent } from './events';
 import { addLog, deleteLog, lastLog, logsOnDay, logsTouching, runningLog, setAmount, startLog, stopLog, updateLog } from './logs';
@@ -16,6 +17,7 @@ const sleep = (started_at: string, ended_at: string): SleepContent => ({
 beforeEach(async () => {
   await db.logs.clear();
   await db.events.clear();
+  await db.activities.clear();
 });
 
 describe('running logs', () => {
@@ -128,5 +130,26 @@ describe('events', () => {
     await (await updateEvent(id, { ...event, title: 'Khác' })).undo();
     await (await deleteEvent(id)).undo();
     expect(await eventsBetween('2027-03-31', '2027-03-31')).toMatchObject([event]);
+  });
+});
+
+describe('activities', () => {
+  const visible = async () => (await db.activities.toArray()).filter((activity) => activity.deleted_at === null);
+
+  it('uses an existing name again, also after it was hidden', async () => {
+    const id = await addActivity('Tắm');
+    expect(await addActivity('tắm')).toBe(id);
+    await hideActivity(id);
+    expect(await visible()).toEqual([]);
+    expect(await addActivity('Tắm')).toBe(id);
+    expect(await visible()).toHaveLength(1);
+  });
+
+  it('renames, but not to a name that is taken', async () => {
+    const id = await addActivity('Tắm');
+    await addActivity('Vitamin D');
+    expect(await renameActivity(id, 'vitamin d')).toBeNull();
+    expect(await renameActivity(id, 'Tắm bé')).not.toBeNull();
+    expect((await db.activities.get(id))?.name).toBe('Tắm bé');
   });
 });

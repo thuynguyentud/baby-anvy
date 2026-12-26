@@ -1,4 +1,5 @@
-export { Button, Card, Choice, ErrorText, Field, IconButton, Muted, RecordButton, Row, TextArea } from './controls';
+export { Button, Card, Choice, ErrorText, Field, IconButton, Muted, RecordButton, Row, TextArea, TimeField } from './controls';
+export { ActivityPicker } from './ActivityPicker';
 export { Icon, type IconName } from './Icon';
 export { NoodleBowl } from './NoodleBowl';
 export { Screen } from './Screen';

@@ -28,3 +28,7 @@
 .week button { width: 100%; height: var(--tap); padding-left: 4px; color: var(--accent-text); font-weight: 500; text-align: left; }
 .selected { background: var(--soft); }
 .actions { margin-top: 8px; }
+/* Not a button like the days above, so it only needs the same height. */
+.week .weekStart { padding: 4px 0 4px 4px; text-align: left; }
+.growth.growth { padding: 0 12px; }
+.growth span { flex: 1; text-align: right; font-variant-numeric: tabular-nums; }

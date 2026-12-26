@@ -3,8 +3,8 @@ import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BabyDb } from './db';
 import { insert, remove, replace } from './store';
-import { type Remote, type RemoteRow, syncRecords } from './syncRecords';
-import type { DiaperContent, EventContent, LogContent } from './types';
+import { type Remote, type RemoteRow, syncRecords, type SyncTable } from './syncRecords';
+import type { ActivityContent, DiaperContent, EventContent, LogContent, MeasurementContent } from './types';
 
 const USER = 'user-1';
 const diaper: DiaperContent = {
@@ -14,13 +14,16 @@ const event: EventContent = { title: 'Khám bé', date: '2027-03-31', time: '10:
 
 /** Behaves like supabase/schema.sql: newest edit wins, one synced_at per batch, times in Postgres format. */
 class FakeServer implements Remote {
-  rows = { logs: new Map<string, RemoteRow>(), events: new Map<string, RemoteRow>() };
+  rows = {
+    activities: new Map<string, RemoteRow>(), logs: new Map<string, RemoteRow>(),
+    events: new Map<string, RemoteRow>(), measurements: new Map<string, RemoteRow>(),
+  };
   clock = Date.UTC(2027, 2, 31, 12);
   offline = false;
   loseAnswer = false;
   duringPush: (() => Promise<unknown>) | null = null;
 
-  async push(table: 'logs' | 'events', rows: Record<string, unknown>[]) {
+  async push(table: SyncTable, rows: Record<string, unknown>[]) {
     if (this.offline) throw new Error('offline');
     const synced_at = postgres(new Date(this.clock += 1000).toISOString());
     for (const row of rows as RemoteRow[]) {
@@ -37,7 +40,7 @@ class FakeServer implements Remote {
     if (this.loseAnswer) throw new Error('connection lost');
   }
 
-  async pull(table: 'logs' | 'events', after: { synced_at: string; id: string }, limit: number) {
+  async pull(table: SyncTable, after: { synced_at: string; id: string }, limit: number) {
     if (this.offline) throw new Error('offline');
     const time = (row: { synced_at: string }) => new Date(row.synced_at).getTime();
     return [...this.rows[table].values()]
@@ -70,10 +73,15 @@ describe('two phones', () => {
   it('see the same records, in the same format', async () => {
     const { id } = await addTo(mum);
     await addTo(mum, { ...diaper, kind: 'other', detail: null, note: 'Tắm' });
+    const bath = await insert<ActivityContent>(mum.activities, { name: 'Tắm' });
+    await addTo(mum, { ...diaper, kind: 'other', detail: null, activity_id: bath.id });
+    await insert<MeasurementContent>(mum.measurements, { date: '2027-03-31', weight_g: 3450, length_mm: null });
     await insert<EventContent>(mum.events, event);
     await sync(mum);
     await sync(dad);
     expect(await dad.logs.orderBy('id').toArray()).toEqual(await mum.logs.orderBy('id').toArray());
+    expect(await dad.activities.toArray()).toEqual(await mum.activities.toArray());
+    expect(await dad.measurements.toArray()).toEqual(await mum.measurements.toArray());
     expect(await dad.events.toArray()).toEqual(await mum.events.toArray());
     expect(await dad.logs.get(id)).toMatchObject({ ...diaper, user_id: USER });
     expect(await waiting(mum)).toBe(0);

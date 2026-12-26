@@ -1,4 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { typedTime } from '../data/time';
+import type { TimeOfDay } from '../data/types';
 import { Icon, type IconName } from './Icon';
 import css from './ui.module.css';
 
@@ -62,6 +64,24 @@ export function Field({ label, hideLabel, className, ...rest }:
       {!hideLabel && <span className={css.muted}>{label}</span>}
       <input {...rest} className={css.input} aria-label={hideLabel ? label : undefined} />
     </label>
+  );
+}
+
+/** Time typed on the number keyboard. While it is incomplete, `onChange` gets the text as it is. */
+export function TimeField({ value, onChange, ...rest }:
+  { label: string; hideLabel?: boolean; className?: string; value: string; onChange: (time: TimeOfDay) => void }) {
+  return (
+    <Field
+      {...rest}
+      inputMode="numeric"
+      autoComplete="off"
+      maxLength={5}
+      placeholder="--:--"
+      value={value}
+      // Typing replaces the suggested time.
+      onFocus={(event) => event.target.select()}
+      onChange={(event) => onChange(typedTime(event.target.value))}
+    />
   );
 }
 

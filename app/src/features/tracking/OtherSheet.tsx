@@ -1,17 +1,21 @@
 import { useRef, useState } from 'react';
+import { useActivities } from '../../data/activities';
 import { addLog } from '../../data/logs';
 import { dayKey } from '../../data/time';
 import { useMessages } from '../../i18n';
+import { activities as activityMessages } from '../../i18n/activities';
 import { common } from '../../i18n/common';
 import { useFormat } from '../../i18n/format';
 import { tracking } from '../../i18n/tracking';
-import { Button, ErrorText, Field, Row, Sheet, TextArea, useToast } from '../../ui';
+import { ActivityPicker, Button, ErrorText, Field, Row, Sheet, TextArea, TimeField, useToast } from '../../ui';
 import { newOther, type OtherError, type OtherForm, toOther } from './other';
 
-/** Records any other activity as a note with a time. */
+/** Records any other activity: one of the parents' own types, a note or both, with a time. */
 export function OtherSheet({ onClose }: { onClose: () => void }) {
   const c = useMessages(common);
   const t = useMessages(tracking);
+  const a = useMessages(activityMessages);
+  const activities = useActivities();
   const format = useFormat();
   const toast = useToast();
   const [openedAt] = useState(Date.now);
@@ -32,7 +36,7 @@ export function OtherSheet({ onClose }: { onClose: () => void }) {
     busy.current = true;
     try {
       const { undo } = await addLog(content);
-      toast.show({ message: `${c.saved}: ${c.other}`, undo });
+      toast.show({ message: `${c.saved}: ${activities?.find(({ id }) => id === form.activity)?.name ?? c.other}`, undo });
       onClose();
     } catch {
       setError('notSaved');
@@ -42,8 +46,9 @@ export function OtherSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet title={c.other} onClose={onClose}>
+      <ActivityPicker value={form.activity} onChange={(activity) => change({ activity })} />
       <TextArea
-        label={c.note}
+        label={form.activity === null ? c.note : a.noteOptional}
         maxLength={200}
         value={form.note}
         onChange={(event) => change({ note: event.target.value })}
@@ -55,7 +60,7 @@ export function OtherSheet({ onClose }: { onClose: () => void }) {
         value={form.day}
         onChange={(event) => change({ day: event.target.value })}
       />
-      <Field label={c.time} type="time" value={form.time} onChange={(event) => change({ time: event.target.value })} />
+      <TimeField label={c.time} value={form.time} onChange={(time) => change({ time })} />
       {error && <ErrorText>{error === 'notSaved' ? t.notSaved : c[error]}</ErrorText>}
       <Row>
         <Button onClick={onClose}>{c.cancel}</Button>

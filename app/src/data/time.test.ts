@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayBounds, dayKey, monthBounds, timeOfDay, toDate } from './time';
+import { addDays, dayBounds, dayKey, monthBounds, timeOfDay, toDate, isTimeOfDay, typedTime } from './time';
 
 describe('time', () => {
   it('formats local day and time', () => {
@@ -35,4 +35,14 @@ describe('time', () => {
     expect(monthBounds(2028, 2)).toEqual({ first: '2028-02-01', last: '2028-02-29' });
     expect(monthBounds(2027, 12)).toEqual({ first: '2027-12-01', last: '2027-12-31' });
   });
+});
+
+it('puts the colon into a typed time', () => {
+  const cases = {
+    '1430': '14:30', '14:30': '14:30', '930': '09:30', '9:30': '09:30', '0': '0', '14': '14', '143': '143', '14:3': '14:3',
+    '2575': '25:75', '14h3': '143', '': '',
+  };
+  for (const [typed, shown] of Object.entries(cases)) expect(typedTime(typed)).toBe(shown);
+  expect(['14:30', '00:00', '23:59'].every(isTimeOfDay)).toBe(true);
+  expect(['', '143', '24:00', '25:75', '12:60'].some(isTimeOfDay)).toBe(false);
 });

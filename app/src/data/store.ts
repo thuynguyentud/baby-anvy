@@ -40,6 +40,9 @@ export async function remove<R extends SyncFields>(table: Table<R, string>, id: 
   return { id, undo: () => mark(table, id, false) };
 }
 
+/** Shows a deleted record again. */
+export const restore = <R extends SyncFields>(table: Table<R, string>, id: string): Promise<void> => mark(table, id, false);
+
 async function mark<R extends SyncFields>(table: Table<R, string>, id: string, deleted: boolean): Promise<void> {
   await table.db.transaction('rw', table, async () => {
     await table.put(setDeleted(await mustGet(table, id), deleted, new Date()));

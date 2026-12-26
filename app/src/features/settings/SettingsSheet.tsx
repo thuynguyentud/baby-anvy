@@ -8,6 +8,7 @@ import { common } from '../../i18n/common';
 import { settings } from '../../i18n/settings';
 import { Button, Card, Choice, Muted, Row, Sheet } from '../../ui';
 import css from './settings.module.css';
+import { Backup } from './Backup';
 import { SignInSheet } from './SignInSheet';
 
 // Each name stays in its own language, so it can be found from any other one.
@@ -56,6 +57,7 @@ export function SettingsSheet() {
           <Muted>{sync.account}</Muted>
         </Card>
       )}
+      <Backup />
       <Row><Button className={css.done} onClick={close}>{shared.done}</Button></Row>
     </Sheet>
   );

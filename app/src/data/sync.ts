@@ -1,8 +1,9 @@
 import { liveQuery } from 'dexie';
 import { useSyncExternalStore } from 'react';
-import { db } from './db';
+import { db, SHARED_TABLES } from './db';
 import { remote, supabase } from './supabase';
 import { syncRecords } from './syncRecords';
+import type { SyncFields } from './types';
 
 export interface SyncStatus {
   /** Email of the signed-in account; null when signed out. */
@@ -111,8 +112,12 @@ export function startSync() {
 
   let timer: number | undefined;
   liveQuery(async () => {
-    const waiting = [...await db.logs.where('pending').equals(1).toArray(), ...await db.events.where('pending').equals(1).toArray()];
-    return waiting.map((record) => record.updated_at).join();
+    const waiting: string[] = [];
+    for (const name of SHARED_TABLES) {
+      const records = await db.table<SyncFields>(name).where('pending').equals(1).toArray();
+      waiting.push(...records.map((record) => record.updated_at));
+    }
+    return waiting.join();
   }).subscribe({
     next: (waiting) => {
       if (waiting === '') return;

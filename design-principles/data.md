@@ -13,7 +13,7 @@ Dùng chung cho bản lưu trên máy và Supabase.
 | `ended_at` | Giờ kết thúc. Trống khi đang bú, đang ngủ; tã và hoạt động khác luôn trống |
 | `detail` | Bú: `left`, `right`, `bottle`. Tã: `wet`, `dirty`, `both`. Ngủ, hoạt động khác: trống |
 | `amount_ml` | Lượng sữa, không bắt buộc |
-| `note` | Ghi chú, tối đa 200 ký tự. Chỉ có ở hoạt động khác, bắt buộc |
+| `note` | Ghi chú, tối đa 200 ký tự. Chỉ có ở hoạt động khác, bắt buộc khi không có `activity_id` |
 
 ### `events`: việc và lịch hẹn
 
@@ -47,6 +47,16 @@ Dùng chung cho bản lưu trên máy và Supabase.
 - Hai máy cùng sửa một mục: giữ bản có `updated_at` mới nhất.
 - Hai máy cùng bắt đầu một hoạt động lúc mất mạng: giữ cả hai mục, người dùng tự xóa mục thừa.
 - Ngôn ngữ và màu lưu riêng trên từng máy, không đồng bộ.
+
+### Giai đoạn 7
+
+Phần trên Supabase nằm trong `supabase/schema-stage-7.sql`, chạy sau `schema.sql`.
+
+- `activities` (BB-016): loại hoạt động tự thêm, có `name` tối đa 30 ký tự. Ẩn một loại là điền `deleted_at`; mục cũ vẫn lấy được tên.
+- `logs.activity_id` (BB-016): mã của loại, chỉ có ở hoạt động khác. Hoạt động khác phải có `note` hoặc `activity_id`.
+- `measurements` (BB-007): `date`, `weight_g` (gam), `length_mm` (milimét), cần ít nhất một trong hai số đo.
+- Cả hai bảng mới có đủ các trường chung phục vụ đồng bộ.
+- File sao lưu (BB-006): JSON chứa cả bốn bảng, kể cả mục đã xóa. Khi nhập, mỗi mục giữ bản có `updated_at` mới nhất.
 
 ## Cần chốt
 

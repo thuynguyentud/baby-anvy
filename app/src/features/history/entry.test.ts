@@ -47,6 +47,7 @@ describe('times', () => {
   it('rejects empty times', () => {
     expect(add({ start: '' })).toBe('badTime');
     expect(add({ end: '' })).toBe('badTime');
+    for (const start of ['1', '14', '143', '14:3', '25:00', '24:00', '12:60']) expect(add({ start })).toBe('badTime');
     expect(add({ kind: 'diaper', start: '' })).toBe('badTime');
     expect(add({ kind: 'diaper', end: '' })).toMatchObject({ kind: 'diaper', ended_at: null });
   });
@@ -147,6 +148,16 @@ describe('other activities', () => {
     expect(add({ kind: 'other', note: ' ' })).toBe('needNote');
     expect(add({ kind: 'other', note: ' Bath ', start: '10:00', end: '' }))
       .toEqual({ ...bath, started_at: '2027-03-05T09:00:00.000Z' });
+  });
+
+  it('needs no note with an activity', () => {
+    const { note, ...rest } = bath;
+    const own: LogContent = { ...rest, activity_id: 'a' };
+    expect(add({ kind: 'other', activity: 'a', start: '10:00' })).toEqual({ ...own, started_at: '2027-03-05T09:00:00.000Z' });
+    expect(edit(own)).toEqual(own);
+    expect(edit(own, { note: 'Warm' })).toEqual({ ...own, note: 'Warm' });
+    expect(edit(own, { activity: null })).toBe('needNote');
+    expect(edit(own, { kind: 'diaper' })).not.toHaveProperty('activity_id');
   });
 
   it('keeps what was not touched and drops the note with the kind', () => {

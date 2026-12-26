@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { deviceLang, LANGS } from '../data/device';
-import { formatDay, formatDuration, formatMonth, formatShortDay, formatTimer, weekdayNames } from './format';
+import { formatDate, formatDay, formatDuration, formatMonth, formatNumber, formatShortDay, formatTimer, weekdayNames } from './format';
 
 type Messages = Record<string, Record<string, string>>;
 const files = import.meta.glob<Record<string, Messages>>(['./*.ts', '!./index.ts', '!./format.ts', '!./*.test.ts'], {
@@ -42,6 +42,9 @@ describe('format', () => {
     expect(formatDay('2027-03-31', 'en')).toMatch(/^Wednesday,? 31 March$/);
     expect(formatShortDay('2027-03-31', 'vi')).toBe('T4 31/3');
     expect(formatShortDay('2027-03-28', 'de')).toBe('So 28.3.');
+    expect(formatDate('2027-03-31', 'vi')).toBe('31/3/2027');
+    expect(formatNumber(8.26, 'vi', 1)).toBe('8,3');
+    expect(formatNumber(3, 'en', 1)).toBe('3');
     expect(formatMonth(2027, 3, 'en')).toBe('March 2027');
     expect(weekdayNames('vi')).toEqual(['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
   });

@@ -3,7 +3,7 @@ import type { CalendarEvent, TimeOfDay } from '../../data/types';
 import { useMessages } from '../../i18n';
 import { calendar } from '../../i18n/calendar';
 import { common } from '../../i18n/common';
-import { Button, ErrorText, Field, Icon, Row } from '../../ui';
+import { Button, ErrorText, Field, Icon, Row, TimeField } from '../../ui';
 import css from './calendar.module.css';
 
 const DEFAULT_TIME = '09:00';
@@ -44,14 +44,7 @@ export function EventForm({ event, error, onSave, onDelete, onCancel }: Props) {
           value={title}
           onChange={(change) => setTitle(change.target.value)}
         />
-        <Field
-          label={c.time}
-          hideLabel
-          type="time"
-          className={css.time}
-          value={time}
-          onChange={(change) => setTime(change.target.value)}
-        />
+        <TimeField label={c.time} hideLabel className={css.time} value={time} onChange={setTime} />
         {!event && (
           <Button primary type="submit" className={css.add} aria-label={t.add}><Icon name="add" /></Button>
         )}

@@ -16,6 +16,11 @@
 .muted { color: var(--muted); font-size: var(--font-small); }
 .row { display: flex; align-items: flex-end; gap: 8px; }
 
+/* Buttons as wide as their text, on as many lines as needed. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips > button { flex: 0 1 auto; min-width: var(--tap); padding: 0 12px; overflow-wrap: anywhere; }
+.chipAction { color: var(--accent-text); font-weight: 500; }
+
 .button {
   flex: 1; min-width: 0; min-height: var(--tap); padding: 0 4px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--card);

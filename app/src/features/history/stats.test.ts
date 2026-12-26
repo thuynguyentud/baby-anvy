@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { DiaperDetail, Log, LogContent } from '../../data/types';
-import { dayStats, msOnDay } from './stats';
+import { dayStats, mondayOf, msOnDay, weekStats } from './stats';
 
 beforeAll(() => void vi.stubEnv('TZ', 'Europe/Berlin'));
 afterAll(() => void vi.unstubAllEnvs());
@@ -48,4 +48,24 @@ it('counts feeds, bottle milk and nappies', () => {
   expect(dayStats(logs, '2027-03-05', NOW))
     .toEqual({ empty: false, feeds: 4, bottleMl: 150, sleepMs: 0, diapers: 3, wet: 2, dirty: 2 });
   expect(dayStats(logs, '2027-03-06', NOW).empty).toBe(true);
+});
+
+describe('weeks', () => {
+  it('start on Monday', () => {
+    expect(['2027-03-01', '2027-03-05', '2027-03-07', '2027-03-08'].map(mondayOf))
+      .toEqual(['2027-03-01', '2027-03-01', '2027-03-01', '2027-03-08']);
+  });
+
+  it('average the finished days that have records', () => {
+    const logs = [
+      feed('bottle', 90), feed('bottle', 60), feed('left', null), diaper('both'),
+      sleep('2027-03-03T22:00', '2027-03-04T02:00'),
+    ];
+    // Recorded on 3 and 5 March. The 4th only has the end of the night.
+    expect(weekStats(logs, '2027-03-01', '2027-03-20', NOW))
+      .toEqual({ monday: '2027-03-01', days: 2, feeds: 1.5, bottleMl: 75, sleepMs: HOUR, wet: 0.5, dirty: 0.5 });
+    // On 5 March that day is not finished.
+    expect(weekStats(logs, '2027-03-01', '2027-03-05', NOW)).toMatchObject({ days: 1, feeds: 0, sleepMs: 2 * HOUR });
+    expect(weekStats(logs, '2027-03-08', '2027-03-20', NOW)).toMatchObject({ days: 0, feeds: 0 });
+  });
 });

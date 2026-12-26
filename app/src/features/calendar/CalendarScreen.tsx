@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { addEvent, deleteEvent, updateEvent, useEventsInMonth } from '../../data/events';
 import type { Saved } from '../../data/store';
-import { dayKey } from '../../data/time';
+import { dayKey, isTimeOfDay } from '../../data/time';
 import type { DayKey, TimeOfDay } from '../../data/types';
 import { useMessages } from '../../i18n';
 import { calendar } from '../../i18n/calendar';
@@ -67,7 +67,7 @@ export function CalendarScreen() {
 
   const save = async (title: string, time: TimeOfDay): Promise<boolean> => {
     if (busy.current) return false;
-    if (!title || !time) {
+    if (!title || !isTimeOfDay(time)) {
       setError(title ? 'needTime' : 'needName');
       return false;
     }

@@ -37,9 +37,23 @@ export function formatDay(day: DayKey, lang: Lang): string {
 
 /** T4 31/3, Wed 31/03, Mi 31.3. */
 export function formatShortDay(day: DayKey, lang: Lang): string {
-  const date = atNoon(day);
-  const weekday = weekdayNames(lang)[(date.getDay() + 6) % 7];
-  return `${weekday} ${new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'numeric' }).format(date)}`;
+  const weekday = weekdayNames(lang)[(atNoon(day).getDay() + 6) % 7];
+  return `${weekday} ${formatDayMonth(day, lang)}`;
+}
+
+/** 31/3, 31/03, 31.3. */
+export function formatDayMonth(day: DayKey, lang: Lang): string {
+  return new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'numeric' }).format(atNoon(day));
+}
+
+/** 31/3/2027, 31/03/2027, 31.3.2027 */
+export function formatDate(day: DayKey, lang: Lang): string {
+  return new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'numeric', year: 'numeric' }).format(atNoon(day));
+}
+
+/** 8,3 or 8.3, with up to `decimals` digits after the comma. */
+export function formatNumber(value: number, lang: Lang, decimals: number): string {
+  return new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: decimals }).format(value);
 }
 
 /** Tháng 3 năm 2027. `month` is 1 to 12. */
@@ -62,6 +76,9 @@ export function useFormat() {
     timer: formatTimer,
     day: (day: DayKey) => formatDay(day, lang),
     shortDay: (day: DayKey) => formatShortDay(day, lang),
+    dayMonth: (day: DayKey) => formatDayMonth(day, lang),
+    date: (day: DayKey) => formatDate(day, lang),
+    number: (value: number, decimals: number) => formatNumber(value, lang, decimals),
     month: (year: number, month: number) => formatMonth(year, month, lang),
     weekdays: () => weekdayNames(lang),
   };
